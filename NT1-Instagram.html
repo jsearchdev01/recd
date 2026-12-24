@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NT1 · Instagram</title>
+<meta name="claude:search" content="A step-by-step answer sheet for annotating a screen recording of short-form video reels. One reel shows at a time with its start and end times, a short topic line with copy buttons, and the choices to tick for each question. A progress bar and a strip of numbered squares track which reels are done, with Next and Back buttons. Works like a checklist stepper or flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#efebe6);--mute:light-dark(#5b554e,#aaa39b);--line:light-dark(#d4cfc7,#3b3631);--brick:#c8371e;--accent:light-dark(#a92b15,#ff7d60);--soft:light-dark(#f4f1ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0;color:var(--mute);font-size:16px}
+.prog{display:flex;align-items:center;gap:14px;margin-top:18px}
+.bar{flex:1;height:14px;background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brick);transition:width .25s}
+#count{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin}
+.strip button{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.strip button.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip button.cur{outline:3px solid var(--brick);outline-offset:1px}
+.strip button.lite{border-style:dashed}
+.strip button.done.lite{border-style:solid}
+main.band{padding-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,30px)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.top h2{margin:0;font-size:clamp(30px,4.4vw,48px);line-height:1.05}
+.tag{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.tag.lite{background:var(--brick);border-color:var(--brick);color:#fff}
+.what{margin:10px 0 16px;color:var(--mute);max-width:75ch}
+.what b{color:var(--ink);font-weight:500}
+.times{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 0 18px;border-bottom:1px solid var(--line)}
+.time{display:flex;align-items:center;gap:8px}
+.time span{color:var(--mute);font-size:15px}
+.time code{font:700 22px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.len{color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 34px}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
+.q h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--accent)}
+.q h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.big{font-size:20px;font-weight:700}
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.ticks li{display:flex;gap:10px;align-items:baseline}
+ul.ticks li::before{content:"✓";font-weight:700;color:var(--brick);flex:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.kv dt{color:var(--mute);font-size:15px}
+.kv dd{margin:0;font-weight:500}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--brick);color:var(--accent);margin-left:6px;vertical-align:1px}
+.na{color:var(--mute);font-style:italic}
+button{font-family:inherit}
+.copy{min-height:44px;min-width:76px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
+.copy.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.navs{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:20px}
+.navs button{min-height:52px;padding:0 22px;border-radius:11px;font-size:17px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.navs button.primary{background:var(--brick);border-color:var(--brick);color:#fff;flex:1;max-width:420px}
+.navs button:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.finish{display:none;margin-top:18px;padding:18px;border-radius:12px;background:var(--ink);color:var(--bg)}
+.finish.on{display:block}
+.finish h3{margin:0 0 6px;font-size:20px}
+.finish p{margin:0}
+details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details ul{margin:10px 0 4px;padding-left:20px}
+details li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>NT1 · Instagram</h1>
+  <p class="sub">NT1 · Instagram · 46 reels · 30:04 · Q1–Q6 throughout</p>
+  <div class="prog"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count">0 of 46 done</span></div>
+  <nav class="strip" id="strip" aria-label="Jump to a reel"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="card" id="card" aria-live="polite">
+    <div class="top"><h2 id="title">Reel 1</h2><span class="tag" id="tag">Q1–Q6</span><span class="tag" id="state">Not done</span></div>
+    <details id="preview"><summary>Replay this reel</summary><video id="clip" controls preload="none" style="width:100%;max-height:48vh" src="NT1/video.mp4"></video></details><p class="what" id="what"></p>
+    <div class="times">
+      <div class="time"><span>Start</span><code id="st"></code><button class="copy" data-copy="st">Copy</button></div>
+      <div class="time"><span>End</span><code id="en"></code><button class="copy" data-copy="en">Copy</button></div>
+      <span class="len" id="len"></span>
+    </div>
+    <div class="grid" id="qs"></div>
+    <div class="navs">
+      <button id="back">← Back</button>
+      <button id="next" class="primary">Done, next reel →</button>
+    </div>
+    <p class="hint">Keys: → or Enter for done and next, ← to go back. Your place is remembered in this browser.</p>
+    <div class="finish" id="finish">
+      <h3>All 46 reels done</h3>
+      <p>In the form, tick “I have annotated every reel in this recording (this is the last reel)”, check the list shows 46 complete, then press Submit.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Notes on this recording</summary>
+    <ul>
+      <li>The form estimates 50 reels. The opening phone screens and Instagram loading sequence are excluded.</li>
+      <li>The final snake reel loops around 29:38. Only its first play is included.</li>
+      <li>Times are estimates. Check brief swipes, account details and entries marked Review. Instagram freezes and system dialogs are included within the current viewing interval.</li>
+      <li>Replay uses the recording in the NT1 folder. Keep the folder alongside this sheet.</li>
+    </ul>
+  </details>
+</div></main>
+
+<script>
+{
+const R = [{"n": 1, "start": 28.5, "end": 76.2, "q1": "River and bridge views", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Scenic Vistas"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "paulovittornoronha pans over muddy water and a long bridge.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 2, "start": 76.3, "end": 90.7, "q1": "Hillside earthworks", "q2": ["None of the above"], "q3": [["House & Home", "Landscaping"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "viniciusterraplanagem shows exposed soil above the valley."}, {"n": 3, "start": 90.8, "end": 99.0, "q1": "Wild orchids on branches", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Science & Humanities", "Natural Sciences"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Report or share information"], "why": "reidnerorquideaenatureza shows flowering Epidendrum close up.", "persona": "Cannot determine"}, {"n": 4, "start": 99.1, "end": 197.0, "q1": "Looking for a calf", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Farm Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "A black cow and calf appear in a green pasture.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 5, "start": 197.1, "end": 203.8, "q1": "Gathering wild umbu fruit", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Science & Humanities", "Natural Sciences"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "pamatovlog_reserva reaches into a leafy shrub.", "persona": "Cannot determine"}, {"n": 6, "start": 203.9, "end": 300.2, "q1": "Drone search for missing rider", "q2": ["None of the above"], "q3": [["Life & Lifestyle", "Storytime"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Entertain or amuse", "Promote or sell"], "why": "adenor_pereiraa locates a man and motorcycle by drone and promotes the full video.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 7, "start": 300.3, "end": 302.7, "q1": "Tree-lined dirt road", "q2": ["None of the above"], "q3": [["Travel & Exploration", "Road Trips"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • sinmiedoalaaventura films a shaded road.", "persona": "Cannot determine"}, {"n": 8, "start": 302.8, "end": 333.0, "q1": "Calf stuck in marsh", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Farm Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Solo Monologue / Talking Head (deep dive into a topic)", "q6": ["Share a personal experience or express oneself"], "why": "paulo755santos explains how one calf repeatedly gets stuck.", "persona": "Man", "age": "25–34"}, {"n": 9, "start": 333.1, "end": 340.3, "q1": "Autumn woodland walk", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Wilderness Exploration"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "primianobavota_vidvi films fallen leaves and trees.", "persona": "Cannot determine"}, {"n": 10, "start": 340.4, "end": 343.4, "q1": "Paulownia tree invasiveness debate", "q2": ["Home and garden"], "q3": [["House & Home", "Gardening & Planting"]], "acct": "Creator / influencer / creator persona", "q5": "Solo Monologue / Talking Head (deep dive into a topic)", "q6": ["Report or share information"], "why": "Review • le_jardin_demerveille disputes claims about the plant.", "persona": "Man", "age": "25–34"}, {"n": 11, "start": 343.5, "end": 354.8, "q1": "Identifying a chick predator", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Invite audience participation or build community"], "why": "robson_uaua asks what animal is eating the chicks.", "persona": "Cannot determine"}, {"n": 12, "start": 354.9, "end": 405.8, "q1": "Motorcycle ride beside reservoir", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Road Trips"]], "acct": "Creator / influencer / creator persona", "q5": "Vlog / Day-in-the-Life", "q6": ["Share a personal experience or express oneself"], "why": "marcao_da_midia rides a dirt track by water.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 13, "start": 405.9, "end": 409.4, "q1": "Pink flower blooming by day", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Science & Humanities", "Natural Sciences"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • alinenaroca shows a pink flower before turning toward the grass.", "persona": "Cannot determine"}, {"n": 14, "start": 409.5, "end": 411.4, "q1": "Haltered calf close-up", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Farm Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • biabertusse shows a pale bovine in a black halter.", "persona": "Cannot determine"}, {"n": 15, "start": 411.5, "end": 413.6, "q1": "Chickens roaming a yard", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Farm Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • jones.pantaneiro shows scattered hens outdoors.", "persona": "Cannot determine"}, {"n": 16, "start": 413.7, "end": 484.3, "q1": "Jucazinho reservoir water shortage", "q2": ["None of the above"], "q3": [["Science & Humanities", "Natural Sciences"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Report or share information", "Evaluate, critique, or argue a viewpoint"], "why": "adenor_pereiraa discusses years of low water over aerial views of the dam.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 17, "start": 484.4, "end": 487.1, "q1": "Exploring woodland undergrowth", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Wilderness Exploration"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • byrontodd94 shows fallen branches in woods.", "persona": "Cannot determine"}, {"n": 18, "start": 487.2, "end": 584.0, "q1": "Ducks navigating river rapids", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Entertain or amuse", "Promote or sell"], "why": "gobirdingman shows a duck family in rapids and ends with a wildlife tour logo."}, {"n": 19, "start": 584.1, "end": 588.0, "q1": "Tennessee woodland creek", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Scenic Vistas"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Candid / Observational Footage", "q6": ["Promote or sell"], "why": "Review • tennesseelandman shows a shallow stream among fallen leaves."}, {"n": 20, "start": 588.1, "end": 592.0, "q1": "Forest conservation appeal", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Scenic Vistas"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Report or share information"], "why": "Review • franklinjoga shows forested hills and asks viewers to protect forests.", "persona": "Cannot determine"}, {"n": 21, "start": 592.1, "end": 716.1, "q1": "Deer hunting in woodland", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Hunting"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "sassyyes12 films brush and branches with deer hunting tags.", "persona": "Cannot determine"}, {"n": 22, "start": 716.2, "end": 725.5, "q1": "Rural incident commentary", "q2": ["None of the above"], "q3": [["Life & Lifestyle", "Storytime"]], "acct": "Creator / influencer / creator persona", "q5": "Solo Monologue / Talking Head (deep dive into a topic)", "q6": ["Share a personal experience or express oneself"], "why": "Review • paulo755santos speaks outdoors in green with a caption about a worrying case.", "persona": "Man", "age": "25–34"}, {"n": 23, "start": 725.6, "end": 728.4, "q1": "Wild orchids beside stream", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Science & Humanities", "Natural Sciences"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • reidnerorquideaenatureza briefly shows vegetation beside water.", "persona": "Cannot determine"}, {"n": 24, "start": 728.5, "end": 772.2, "q1": "Close encounter with bull elk", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "colorcountryboneworks shows an elk passing close beside a tree."}, {"n": 25, "start": 772.3, "end": 775.2, "q1": "Small boat on lake", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Outdoor Activities"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Promote or sell"], "why": "Review • adenor_pereiraa shows a boat and links to a longer video.", "persona": "Cannot determine"}, {"n": 26, "start": 775.3, "end": 922.0, "q1": "Spotting an aranquã bird", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Entertain or amuse"], "why": "adriano_ranchoaguaviva opens with a bird portrait then searches the undergrowth.", "persona": "Cannot determine"}, {"n": 27, "start": 922.1, "end": 967.6, "q1": "Bobcat near a cactus", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "mylife_in_arizona follows a bobcat through a yard.", "persona": "Cannot determine"}, {"n": 28, "start": 967.7, "end": 1015.1, "q1": "Large snake crossing pavement", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Report or share information"], "why": "A patterned snake stretches across the path and onto grass.", "persona": "Cannot determine"}, {"n": 29, "start": 1015.2, "end": 1020.1, "q1": "Autumn forest outing", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Outdoor Activities"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • ali4threads shows trees and fallen leaves with a superglue caption.", "persona": "Cannot determine"}, {"n": 30, "start": 1020.2, "end": 1061.8, "q1": "Elk herd in mountain valley", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "hornhunteronly films a herd below pine-covered slopes.", "persona": "Cannot determine"}, {"n": 31, "start": 1061.9, "end": 1069.0, "q1": "Crates of small birds", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Birds"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • bedana_bro shows an open field and crates containing small birds.", "persona": "Cannot determine"}, {"n": 32, "start": 1069.1, "end": 1080.7, "q1": "Finding mushrooms under leaves", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Outdoor Activities"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "A hand uncovers a brown mushroom on the forest floor.", "persona": "Cannot determine"}, {"n": 33, "start": 1080.8, "end": 1161.1, "q1": "Hunting a buck in brush", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Hunting"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • shawnsteenson and lukebloxham show raw footage of a deer on a hillside.", "persona": "Cannot determine"}, {"n": 34, "start": 1161.2, "end": 1206.4, "q1": "Jaguar encounter in dense forest", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "patrickparazao… describes meeting a jaguar in dense vegetation.", "persona": "Cannot determine"}, {"n": 35, "start": 1206.5, "end": 1208.1, "q1": "Floating bobber on pond", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Fishing"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • ducati944ss shows an orange float on still water.", "persona": "Cannot determine"}, {"n": 36, "start": 1208.2, "end": 1231.3, "q1": "Exploring mossy woodland", "q2": ["None of the above"], "q3": [["Outdoor & Nature", "Wilderness Exploration"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "vaeltajamarko films a damp forest floor and trees.", "persona": "Cannot determine"}, {"n": 37, "start": 1231.4, "end": 1274.5, "q1": "Dogs exploring snowy mountains", "q2": ["Dogs"], "q3": [["Pets & Domesticated Animals", "Cute Dogs"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "victoriafalslev shows dogs following tracks in snow.", "persona": "Cannot determine"}, {"n": 38, "start": 1274.6, "end": 1294.6, "q1": "Roadside wild cat sighting", "q2": ["Travel", "Travel: nature destinations", "Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Share a personal experience or express oneself"], "why": "josefonzycastillo shows spectators and a spotted cat beside roadside shrubs.", "persona": "Cannot determine"}, {"n": 39, "start": 1294.7, "end": 1296.7, "q1": "Deer among fallen leaves", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • mjr6049 shows a deer looking toward the camera.", "persona": "Cannot determine"}, {"n": 40, "start": 1296.8, "end": 1336.6, "q1": "Camouflaged canebrake rattlesnake", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "djstruntz reveals a large coiled snake beside a log.", "persona": "Cannot determine"}, {"n": 41, "start": 1336.7, "end": 1442.0, "q1": "Deer sparring in enclosure", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Farm Animals"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "rustic_retreat_deer_park shows two animals locking antlers."}, {"n": 42, "start": 1442.1, "end": 1513.7, "q1": "Buck chasing a doe", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "cutie_apocalypse shows deer running across a lawn.", "persona": "Cannot determine"}, {"n": 43, "start": 1513.8, "end": 1599.4, "q1": "Timber rattlesnake on forest floor", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Report or share information"], "why": "dontfearthefangs follows a snake through leaf litter.", "persona": "Cannot determine"}, {"n": 44, "start": 1599.5, "end": 1601.6, "q1": "Smoke behind trees in Jackson", "q2": ["None of the above"], "q3": [["Life & Lifestyle", "Daily Life"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Review • jerzyperson shows a cloud behind brush and fencing. The cause is unclear.", "persona": "Cannot determine"}, {"n": 45, "start": 1601.7, "end": 1606.7, "q1": "Wearing boots around cornfields", "q2": ["None of the above"], "q3": [["House & Home", "Farms & Ranches"]], "acct": "Creator / influencer / creator persona", "q5": "Text-Led / Meme-Style Presentation", "q6": ["Report or share information"], "why": "miltaodoagro shows bare feet beside crops with a message to wear boots.", "persona": "Cannot determine"}, {"n": 46, "start": 1606.8, "end": 1777.7, "q1": "Finding snakes in North Georgia", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Report or share information"], "why": "nktherping lifts metal sheets and identifies snakes underneath.", "persona": "Cannot determine"}];
+const KEY = "NT1-ce777697-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { const m = Math.floor(s / 60), x = (s - m * 60).toFixed(1).padStart(4, "0"); return m + ":" + x; };
+
+let state = { i: 0, done: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.done)) state = s; } catch (e) {}
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function q(title, body, note) {
+  return `<div class="q"><h3>${esc(title)}${note ? ` <small>${esc(note)}</small>` : ""}</h3>${body}</div>`;
+}
+function copyRow(text, id) {
+  return `<div class="row"><span class="big" id="${id}">${esc(text)}</span><button class="copy" data-copy="${id}">Copy</button></div>`;
+}
+
+function render() {
+  state.i = Math.min(Math.max(0, state.i | 0), R.length - 1);
+  const r = R[state.i];
+  const lite = r.n > 50;
+  const done = state.done.includes(r.n);
+  $("title").textContent = "Reel " + r.n;
+  $("tag").textContent = lite ? "Q2 + Q3 only" : "Q1–Q6";
+  $("tag").className = "tag" + (lite ? " lite" : "");
+  $("state").textContent = done ? "Done" : "Not done";
+  $("what").innerHTML = "<b>What you should see:</b> " + esc(r.why);
+  const clip=$("clip"), preview=$("preview");
+  clip.pause();
+  const cue=()=>{clip.currentTime=r.start; clip.play().catch(()=>{});};
+  preview.ontoggle=()=>preview.open?cue():clip.pause();
+  clip.ontimeupdate=()=>{if(clip.currentTime>=r.end)clip.pause()};
+  if(preview.open)cue();
+  $("st").textContent = r.start.toFixed(1);
+  $("en").textContent = r.end.toFixed(1);
+  $("len").textContent = `${fmt(r.start)} → ${fmt(r.end)} · ${(r.end - r.start).toFixed(1)} s`;
+
+  let h = "";
+  if (!lite) h += q("Q1. What is this video about?", copyRow(r.q1, "q1"));
+  h += q("Q2. Substantively about any of these?", `<ul class="ticks">${r.q2.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`, "tick these only");
+  const main = r.q3main || [];
+  h += q("Q3. Primary topic", `<ul class="ticks">${r.q3.map(([a, b]) =>
+    `<li><span>${esc(a)} → <b>${esc(b)}</b>${r.q3.length > 1 && main.includes(a) ? '<span class="pill">primary</span>' : ""}</span></li>`).join("")}</ul>`,
+    r.q3.length > 1 ? "Level 1 → Level 2, mark the primary one" : "Level 1 → Level 2");
+  if (!lite) {
+    const kv = [["Account", r.acct]];
+    if (r.persona) kv.push(["Persona", r.persona]);
+    if (r.age) kv.push(["Age", r.age]);
+    h += q("Q4. Account posting this video", `<dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
+      (r.persona ? "" : `<p class="na" style="margin:6px 0 0">Persona and age are not asked for this account type.</p>`));
+    const q5 = r.q5 === "Other Format" ? "Other Format (briefly specify)" : r.q5;
+    h += q("Q5. Format", `<div class="big" style="font-size:18px">${esc(q5)}</div>` + (r.q5other ? `<div style="margin-top:8px">${copyRow(r.q5other, "q5o")}</div>` : ""));
+    h += q("Q6. Purpose", `<dl class="kv"><dt>Primary</dt><dd>${esc(r.q6[0])}</dd>${r.q6[1] ? `<dt>Secondary</dt><dd>${esc(r.q6[1])}</dd>` : ""}</dl>`);
+  }
+  $("qs").innerHTML = h;
+
+  const n = state.done.length;
+  $("fill").style.width = (n / R.length * 100) + "%";
+  $("count").textContent = `${n} of ${R.length} done`;
+  $("back").disabled = state.i === 0;
+  $("next").textContent = state.i === R.length - 1 ? "Done, last reel ✓" : "Done, next reel →";
+  $("finish").classList.toggle("on", n === R.length);
+  const strip = $("strip");
+  [...strip.children].forEach((b, k) => {
+    b.classList.toggle("done", state.done.includes(R[k].n));
+    b.classList.toggle("cur", k === state.i);
+    b.setAttribute("aria-current", k === state.i ? "true" : "false");
+  });
+  const cur = strip.children[state.i];
+  if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+  save();
+}
+
+$("strip").innerHTML = R.map((r, k) => `<button data-k="${k}" class="${r.n > 50 ? "lite" : ""}" title="Reel ${r.n}">${r.n}</button>`).join("");
+$("strip").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.i = +b.dataset.k; render(); });
+
+function next() {
+  const r = R[state.i];
+  if (!state.done.includes(r.n)) state.done.push(r.n);
+  if (state.i < R.length - 1) state.i++;
+  render();
+  window.scrollTo({ top: 0 });
+}
+function back() { if (state.i > 0) { state.i--; render(); } }
+$("next").addEventListener("click", next);
+$("back").addEventListener("click", back);
+document.addEventListener("keydown", e => {
+  if (/input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight" || e.key === "Enter") { if (e.target.tagName === "BUTTON" && e.key === "Enter") return; e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+});
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const el = $(b.dataset.copy); if (!el) return;
+  const text = el.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch (err) {
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+    b.textContent = "Press Ctrl+C"; setTimeout(() => { b.textContent = "Copy"; }, 1600); return;
+  }
+  b.textContent = "Copied"; b.classList.add("ok");
+  setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1200);
+});
+
+addEventListener("claude:export", e => e.detail.setRows("#card", R.map(r => ({
+  "Reel": String(r.n), "Start (s)": r.start.toFixed(1), "End (s)": r.end.toFixed(1),
+  "What it is": r.why, "Q1": r.q1 || "", "Q2": r.q2.join("; "),
+  "Q3": r.q3.map(([a, b]) => a + " > " + b + ((r.q3main || []).includes(a) && r.q3.length > 1 ? " (primary)" : "")).join("; "),
+  "Q4": [r.acct, r.persona, r.age].filter(Boolean).join(" / "),
+  "Q5": r.q5 ? (r.q5 + (r.q5other ? ": " + r.q5other : "")) : "",
+  "Q6": (r.q6 || []).map((x, k) => (k ? "secondary: " : "primary: ") + x).join("; "),
+  "Done": state.done.includes(r.n) ? "yes" : ""
+}))));
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+const start = d => { if (d && Array.isArray(d.done)) state = { i: d.i | 0, done: d.done }; render(); };
+if (hot && hot.ready) hot.ready(start); else start(null);
+}
+</script>
+</body>
+</html>
