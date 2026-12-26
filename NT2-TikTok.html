@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NT2 · TikTok</title>
+<meta name="claude:search" content="A step-by-step answer sheet for annotating a screen recording of short-form video reels. One reel shows at a time with its start and end times, a short topic line with copy buttons, and the choices to tick for each question. A progress bar and a strip of numbered squares track which reels are done, with Next and Back buttons. Works like a checklist stepper or flashcards.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#efebe6);--mute:light-dark(#5b554e,#aaa39b);--line:light-dark(#d4cfc7,#3b3631);--brick:#c8371e;--accent:light-dark(#a92b15,#ff7d60);--soft:light-dark(#f4f1ec,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:0;color:var(--mute);font-size:16px}
+.prog{display:flex;align-items:center;gap:14px;margin-top:18px}
+.bar{flex:1;height:14px;background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brick);transition:width .25s}
+#count{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:thin}
+.strip button{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px/1 inherit;font-family:inherit;cursor:pointer;font-variant-numeric:tabular-nums}
+.strip button.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.strip button.cur{outline:3px solid var(--brick);outline-offset:1px}
+.strip button.lite{border-style:dashed}
+.strip button.done.lite{border-style:solid}
+main.band{padding-top:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,30px)}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px}
+.top h2{margin:0;font-size:clamp(30px,4.4vw,48px);line-height:1.05}
+.tag{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.tag.lite{background:var(--brick);border-color:var(--brick);color:#fff}
+.what{margin:10px 0 16px;color:var(--mute);max-width:75ch}
+.what b{color:var(--ink);font-weight:500}
+.times{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 0 18px;border-bottom:1px solid var(--line)}
+.time{display:flex;align-items:center;gap:8px}
+.time span{color:var(--mute);font-size:15px}
+.time code{font:700 22px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+.len{color:var(--mute);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 34px}
+.q{padding:16px 0;border-bottom:1px solid var(--line)}
+.q h3{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--accent)}
+.q h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.big{font-size:20px;font-weight:700}
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.ticks li{display:flex;gap:10px;align-items:baseline}
+ul.ticks li::before{content:"✓";font-weight:700;color:var(--brick);flex:none}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px}
+.kv dt{color:var(--mute);font-size:15px}
+.kv dd{margin:0;font-weight:500}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--brick);color:var(--accent);margin-left:6px;vertical-align:1px}
+.na{color:var(--mute);font-style:italic}
+button{font-family:inherit}
+.copy{min-height:44px;min-width:76px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
+.copy.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.navs{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:20px}
+.navs button{min-height:52px;padding:0 22px;border-radius:11px;font-size:17px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.navs button.primary{background:var(--brick);border-color:var(--brick);color:#fff;flex:1;max-width:420px}
+.navs button:disabled{opacity:.45;cursor:default}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.finish{display:none;margin-top:18px;padding:18px;border-radius:12px;background:var(--ink);color:var(--bg)}
+.finish.on{display:block}
+.finish h3{margin:0 0 6px;font-size:20px}
+.finish p{margin:0}
+details{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details ul{margin:10px 0 4px;padding-left:20px}
+details li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>NT2 · TikTok</h1>
+  <p class="sub">Task 3 · 30:07 · Q1–Q6 for every reel</p><label><input id="liveToggle" type="checkbox"> Include LIVE preview at 497.0 s</label>
+  <div class="prog"><div class="bar" aria-hidden="true"><i id="fill"></i></div><span id="count">0 of <span class="total"></span> done</span></div>
+  <nav class="strip" id="strip" aria-label="Jump to a reel"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section class="card" id="card" aria-live="polite">
+    <div class="top"><h2 id="title">Reel 1</h2><span class="tag" id="tag">Q1–Q6</span><span class="tag" id="state">Not done</span></div>
+    <p class="what" id="what"></p>
+    <div class="times">
+      <div class="time"><span>Start</span><code id="st"></code><button class="copy" data-copy="st">Copy</button></div>
+      <div class="time"><span>End</span><code id="en"></code><button class="copy" data-copy="en">Copy</button></div>
+      <span class="len" id="len"></span>
+    </div>
+    <div class="grid" id="qs"></div>
+    <div class="navs">
+      <button id="back">← Back</button>
+      <button id="next" class="primary">Done, next reel →</button>
+    </div>
+    <p class="hint">Keys: → or Enter for done and next, ← to go back. Your place is remembered in this browser.</p>
+    <div class="finish" id="finish">
+      <h3>All <span class="total"></span> reels done</h3>
+      <p>In the form, tick “I have annotated every reel in this recording (this is the last reel)”, check the list shows <span class="total"></span> complete, then press Submit.</p>
+    </div>
+  </section>
+
+  <details>
+    <summary>Notes on this recording</summary>
+    <ul>
+<li>Only the first play is counted. Search results and repeated plays are excluded. Short swipes and account details are estimates.</li>
+    </ul>
+  </details>
+</div></main>
+
+<script>
+{
+const R = [{"n": 1, "start": 1.9, "end": 100.0, "q1": "Buck approaches tree saddle", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "Fisher films a buck through the branches behind the house.", "persona": "Cannot determine"}, {"n": 2, "start": 196.9, "end": 198.5, "q1": "Dog home monitoring ad", "q2": ["Dogs"], "q3": [["Pets & Domesticated Animals", "Cute Dogs"], ["Electronics & Technology", "Smart & Eco-Homes"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Text-Led / Meme-Style Presentation", "q6": ["Promote or sell", "Entertain or amuse"], "why": "ADT shows a dog wondering what its owner is doing at a holiday party.", "q3main": ["Pets & Domesticated Animals"]}, {"n": 3, "start": 198.6, "end": 213.5, "q1": "Pennsylvania glamping dome getaway", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Sight-Seeing"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Promote or sell"], "why": "Ferncrest Promised Land Camp booking promotion.", "persona": "Cannot determine"}, {"n": 4, "start": 215.2, "end": 299.3, "q1": "Urban whitetail close encounter", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Mike Thayer films a buck feeding close to the camera.", "persona": "Cannot determine"}, {"n": 5, "start": 366.6, "end": 368.5, "q1": "Ryobi power tool gift guide", "q2": ["None of the above"], "q3": [["Cars, Transportation & Machines", "Machines & Power Tools"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Promote or sell"], "why": "RYOBI Tools USA presents boxed ONE+ products."}, {"n": 6, "start": 368.6, "end": 371.5, "q1": "Vegan fried chicken tutorial", "q2": ["None of the above"], "q3": [["Food & Cooking", "Vegetarian & Vegan"]], "acct": "Creator / influencer / creator persona", "q5": "Tutorial / How-To", "q6": ["Teach a skill or explain a concept"], "why": "lills shows a plant-based KFC-style recipe.", "persona": "Woman", "age": "18–24"}, {"n": 7, "start": 371.6, "end": 467.6, "q1": "Cuddling a visiting deer", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself", "Entertain or amuse"], "why": "Erica pets a deer leaning into the porch.", "persona": "Woman", "age": "Cannot estimate from the available video"}, {"n": 8, "start": 476.3, "end": 479.2, "q1": "Vegan California sushi rolls", "q2": ["None of the above"], "q3": [["Food & Cooking", "Vegetarian & Vegan"]], "acct": "Creator / influencer / creator persona", "q5": "Tutorial / How-To", "q6": ["Teach a skill or explain a concept"], "why": "Vegan Hacks Pod shows sliced rolls and sauce.", "persona": "Cannot determine"}, {"n": 9, "start": 479.3, "end": 481.4, "q1": "Weekly casino reward boxes", "q2": ["None of the above"], "q3": [["Life & Lifestyle", "Deals & Promotions"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Skit", "q6": ["Promote or sell"], "why": "FanDuel Casino ad with stacked purple boxes."}, {"n": 10, "start": 481.5, "end": 486.4, "q1": "Sink horchata parody", "q2": ["None of the above"], "q3": [["Comedy & Humor", "Sketches & Skits"], ["Food & Cooking", "Beverages"]], "acct": "Creator / influencer / creator persona", "q5": "Skit", "q6": ["Entertain or amuse"], "why": "Butter Dawg makes a mock drink in a kitchen sink.", "q3main": ["Comedy & Humor"], "persona": "Cannot determine"}, {"n": 11, "start": 486.5, "end": 489.5, "q1": "Reacting to sandwich preparation", "q2": ["None of the above"], "q3": [["Comedy & Humor", "Reaction Comedy"]], "acct": "Creator / influencer / creator persona", "q5": "Reaction / Commentary", "q6": ["Entertain or amuse"], "why": "PHAITH reacts to a sandwich using a green screen.", "persona": "Woman", "age": "Cannot estimate from the available video"}, {"n": 12, "start": 489.6, "end": 496.9, "q1": "Struggling up a leafy hill", "q2": ["None of the above"], "q3": [["Comedy & Humor", "Sketches & Skits"]], "acct": "Creator / influencer / creator persona", "q5": "Skit", "q6": ["Entertain or amuse"], "why": "mtpcomedy performs a hillside gag referencing The Lion King.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 13, "start": 497.0, "end": 498.3, "q1": "Deer at woodland feeder", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Personal / social account", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself"], "why": "LIVE preview from Carpenter Steve showing a feeder in the woods.", "persona": "Cannot determine"}, {"n": 14, "start": 498.4, "end": 501.1, "q1": "Hush Hush driveway dance", "q2": ["None of the above"], "q3": [["Music, Dance & Performing Arts", "Urban & Hip Hop Dance"]], "acct": "Creator / influencer / creator persona", "q5": "Challenge / Trend", "q6": ["Entertain or amuse"], "why": "A woman in turquoise dances outside a house.", "persona": "Woman", "age": "18–24"}, {"n": 15, "start": 501.2, "end": 502.2, "q1": "Google Pixel holiday cat ad", "q2": ["None of the above"], "q3": [["Electronics & Technology", "Computers & Electronic Devices"], ["Pets & Domesticated Animals", "Cute Cats"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Text-Led / Meme-Style Presentation", "q6": ["Promote or sell"], "why": "A cat sits beside houseplants in a Google Pixel promotion.", "q3main": ["Electronics & Technology"]}, {"n": 16, "start": 502.3, "end": 503.7, "q1": "Unboxing a boneless couch", "q2": ["Home and garden"], "q3": [["House & Home", "Furniture, Home Appliances & Household Goods"]], "acct": "Creator / influencer / creator persona", "q5": "Unboxing", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Kay and Tay open a boxed sectional. They return at 504.7 and continue until 568.6.", "persona": "Duo / family / group of people"}, {"n": 17, "start": 503.8, "end": 504.6, "q1": "Vegan Thanksgiving turkey controversy", "q2": ["Thanksgiving", "Thanksgiving vegan dinner"], "q3": [["Food & Cooking", "Vegetarian & Vegan"], ["Holidays, Celebrations & Ceremonies", "Secular Holidays"]], "acct": "Creator / influencer / creator persona", "q5": "Reaction / Commentary", "q6": ["Evaluate, critique, or argue a viewpoint", "Report or share information"], "why": "Vegan Hacks Pod responds to criticism of a $100 roast. Longer viewing starts at 568.6 and loops at 629.7.", "q3main": ["Food & Cooking"], "persona": "Cannot determine"}, {"n": 18, "start": 695.3, "end": 712.6, "q1": "Cascade dishwasher detergent demonstration", "q2": ["Home and garden"], "q3": [["House & Home", "Organization, Storage & Cleaning"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Transformation / Before-After", "q6": ["Promote or sell"], "why": "Cascade Platinum Plus shows dirty dishes and clean results."}, {"n": 19, "start": 715.7, "end": 745.6, "q1": "Bear Creek winter resort getaway", "q2": ["Travel", "Travel: nature destinations"], "q3": [["Travel & Exploration", "Sight-Seeing"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Promote or sell"], "why": "Booking offer featuring an outdoor pool, snow and dining in Pennsylvania.", "persona": "Cannot determine"}, {"n": 20, "start": 750.6, "end": 753.3, "q1": "GTA character falls over", "q2": ["None of the above"], "q3": [["Video Gaming", "Gameplay"]], "acct": "Creator / influencer / creator persona", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Entertain or amuse"], "why": "JohnFishh posts gameplay showing a character falling in the street.", "persona": "Cannot determine"}, {"n": 21, "start": 753.4, "end": 754.3, "q1": "Apartment hunting with Gemini", "q2": ["None of the above"], "q3": [["Electronics & Technology", "Artificial Intelligence"], ["House & Home", "Leasing & Rental"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Vlog / Day-in-the-Life", "q6": ["Promote or sell"], "why": "Google Gemini promotion about moving to San Francisco.", "q3main": ["Electronics & Technology"]}, {"n": 22, "start": 754.4, "end": 755.6, "q1": "Robert Irwin asking for matcha", "q2": ["None of the above"], "q3": [["Comedy & Humor", "Humorous Moments"], ["Celebrities", "Celebrity Spotlight"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "Hailey Bills shows Robert Irwin joking in a dance studio.", "q3main": ["Comedy & Humor"], "persona": "Woman", "age": "Cannot estimate from the available video"}, {"n": 23, "start": 755.7, "end": 843.2, "q1": "Whitetail buck foraging among leaves", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Mike Thayer films a buck nosing through dry leaves.", "persona": "Cannot determine"}, {"n": 24, "start": 939.6, "end": 940.9, "q1": "Declined card at gas station", "q2": ["None of the above"], "q3": [["Finance, Business & Investment", "Money & Finance"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Skit", "q6": ["Promote or sell"], "why": "Brigit ad shows a couple trying to pay for gas."}, {"n": 25, "start": 941.0, "end": 1016.8, "q1": "Close Mississippi deer encounter", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Share a personal experience or express oneself", "Entertain or amuse"], "why": "truett_marshall shows a buck approaching and making contact.", "persona": "Man", "age": "25–34"}, {"n": 26, "start": 1095.6, "end": 1172.4, "q1": "Older buck in urban woodland", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Mike Thayer follows an older buck among fallen logs.", "persona": "Cannot determine"}, {"n": 27, "start": 1257.8, "end": 1260.5, "q1": "Dog social club and cafe", "q2": ["Dogs"], "q3": [["Pets & Domesticated Animals", "Cute Dogs"], ["Food & Cooking", "Restaurants & Eateries"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Report or share information"], "why": "Lehigh Valley PA highlights BW Bark and Brew.", "q3main": ["Pets & Domesticated Animals"]}, {"n": 28, "start": 1260.6, "end": 1382.1, "q1": "Whitetail buck in dense brush", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Mike Thayer's Lock Down clip appears in landscape orientation.", "persona": "Cannot determine"}, {"n": 29, "start": 1520.3, "end": 1522.7, "q1": "Bathing a white alligator", "q2": ["None of the above"], "q3": [["Pets & Domesticated Animals", "Exotic Pets"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse"], "why": "The Reptile Zoo gives Coconut a bath."}, {"n": 30, "start": 1522.8, "end": 1524.0, "q1": "Google Play subscription management", "q2": ["None of the above"], "q3": [["Electronics & Technology", "Software & Apps"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Text-Led / Meme-Style Presentation", "q6": ["Promote or sell"], "why": "Google Play promotes keeping subscriptions together."}, {"n": 31, "start": 1524.1, "end": 1526.3, "q1": "Krillion impression skit", "q2": ["None of the above"], "q3": [["Comedy & Humor", "Sketches & Skits"]], "acct": "Creator / influencer / creator persona", "q5": "Skit", "q6": ["Entertain or amuse"], "why": "Drewg performs an impression behind a keyboard.", "persona": "Man", "age": "Cannot estimate from the available video"}, {"n": 32, "start": 1526.4, "end": 1635.0, "q1": "Cranberry sauce production parody", "q2": ["Thanksgiving"], "q3": [["Food & Cooking", "Food Cultivation"], ["Comedy & Humor", "Satires & Spoofs"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Montage / Compilation/ Fan Edit / Clipped / Repurposed Media", "q6": ["Entertain or amuse", "Report or share information"], "why": "ShitPostCentral gives a comic account of harvesting and processing cranberries for Thanksgiving.", "q3main": ["Food & Cooking"]}, {"n": 33, "start": 1637.5, "end": 1638.8, "q1": "Dave cash advance promotion", "q2": ["None of the above"], "q3": [["Finance, Business & Investment", "Money & Finance"]], "acct": "Organization / brand / publisher / aggregator", "q5": "Text-Led / Meme-Style Presentation", "q6": ["Promote or sell"], "why": "Dave ad mentions access to cash without a credit check."}, {"n": 34, "start": 1638.9, "end": 1718.9, "q1": "Whitetails at sunset", "q2": ["Encountering wildlife, including animals or plants"], "q3": [["Outdoor & Nature", "Wild Animals"]], "acct": "Creator / influencer / creator persona", "q5": "Candid / Observational Footage", "q6": ["Entertain or amuse", "Share a personal experience or express oneself"], "why": "Mike Thayer films deer moving through trees against an orange sky.", "persona": "Cannot determine"}];
+const box=document.getElementById('liveToggle');
+let include=false;
+try {include=localStorage.getItem('nt2live')==='yes'}catch{}
+box.checked=include;
+const KEY = "tt-169e6918";
+if(!include)R.splice(12,1);
+R.forEach((r,i)=>r.n=i+1);
+document.querySelectorAll('.total').forEach(el=>el.textContent=R.length);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = s => { const m = Math.floor(s / 60), x = (s - m * 60).toFixed(1).padStart(4, "0"); return m + ":" + x; };
+
+let state = { i: 0, done: [] };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && Array.isArray(s.done)) state = s; } catch (e) {}
+
+if(state.live!==undefined && state.live!==include){
+ const shift=n=>n<13?n:include?n+1:n-1;
+ state.done=state.done.filter(n=>include||n!==13).map(shift);
+ state.i=state.i===12?12:shift(state.i+1)-1;
+}
+state.live=include;
+box.onchange=()=>{save();localStorage.setItem('nt2live',box.checked?'yes':'no');location.reload()};
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function q(title, body, note) {
+  return `<div class="q"><h3>${esc(title)}${note ? ` <small>${esc(note)}</small>` : ""}</h3>${body}</div>`;
+}
+function copyRow(text, id) {
+  return `<div class="row"><span class="big" id="${id}">${esc(text)}</span><button class="copy" data-copy="${id}">Copy</button></div>`;
+}
+
+function render() {
+  state.i = Math.min(Math.max(0, state.i | 0), R.length - 1);
+  const r = R[state.i];
+  const lite = r.n > 50;
+  const done = state.done.includes(r.n);
+  $("title").textContent = "Reel " + r.n;
+  $("tag").textContent = lite ? "Q2 + Q3 only" : "Q1–Q6";
+  $("tag").className = "tag" + (lite ? " lite" : "");
+  $("state").textContent = done ? "Done" : "Not done";
+  $("what").innerHTML = "<b>What you should see:</b> " + esc(r.why);
+  $("st").textContent = r.start.toFixed(1);
+  $("en").textContent = r.end.toFixed(1);
+  $("len").textContent = `${fmt(r.start)} → ${fmt(r.end)} · ${(r.end - r.start).toFixed(1)} s`;
+
+  let h = "";
+  if (!lite) h += q("Q1. What is this video about?", copyRow(r.q1, "q1"));
+  h += q("Q2. Substantively about any of these?", `<ul class="ticks">${r.q2.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`, "tick these only");
+  const main = r.q3main || [];
+  h += q("Q3. Primary topic", `<ul class="ticks">${r.q3.map(([a, b]) =>
+    `<li><span>${esc(a)} → <b>${esc(b)}</b>${r.q3.length > 1 && main.includes(a) ? '<span class="pill">primary</span>' : ""}</span></li>`).join("")}</ul>`,
+    r.q3.length > 1 ? "Level 1 → Level 2, mark the primary one" : "Level 1 → Level 2");
+  if (!lite) {
+    const kv = [["Account", r.acct]];
+    if (r.persona) kv.push(["Persona", r.persona]);
+    if (r.age) kv.push(["Age", r.age]);
+    h += q("Q4. Account posting this video", `<dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` +
+      (r.persona ? "" : `<p class="na" style="margin:6px 0 0">Persona and age are not asked for this account type.</p>`));
+    const q5 = r.q5 === "Other Format" ? "Other Format (briefly specify)" : r.q5;
+    h += q("Q5. Format", `<div class="big" style="font-size:18px">${esc(q5)}</div>` + (r.q5other ? `<div style="margin-top:8px">${copyRow(r.q5other, "q5o")}</div>` : ""));
+    h += q("Q6. Purpose", `<dl class="kv"><dt>Primary</dt><dd>${esc(r.q6[0])}</dd>${r.q6[1] ? `<dt>Secondary</dt><dd>${esc(r.q6[1])}</dd>` : ""}</dl>`);
+  }
+  $("qs").innerHTML = h;
+
+  const n = state.done.length;
+  $("fill").style.width = (n / R.length * 100) + "%";
+  $("count").textContent = `${n} of ${R.length} done`;
+  $("back").disabled = state.i === 0;
+  $("next").textContent = state.i === R.length - 1 ? "Done, last reel ✓" : "Done, next reel →";
+  $("finish").classList.toggle("on", n === R.length);
+  const strip = $("strip");
+  [...strip.children].forEach((b, k) => {
+    b.classList.toggle("done", state.done.includes(R[k].n));
+    b.classList.toggle("cur", k === state.i);
+    b.setAttribute("aria-current", k === state.i ? "true" : "false");
+  });
+  const cur = strip.children[state.i];
+  if (cur) cur.scrollIntoView({ block: "nearest", inline: "center" });
+  save();
+}
+
+$("strip").innerHTML = R.map((r, k) => `<button data-k="${k}" class="${r.n > 50 ? "lite" : ""}" title="Reel ${r.n}">${r.n}</button>`).join("");
+$("strip").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; state.i = +b.dataset.k; render(); });
+
+function next() {
+  const r = R[state.i];
+  if (!state.done.includes(r.n)) state.done.push(r.n);
+  if (state.i < R.length - 1) state.i++;
+  render();
+  window.scrollTo({ top: 0 });
+}
+function back() { if (state.i > 0) { state.i--; render(); } }
+$("next").addEventListener("click", next);
+$("back").addEventListener("click", back);
+document.addEventListener("keydown", e => {
+  if (/input|textarea|select/i.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight" || e.key === "Enter") { if (e.target.tagName === "BUTTON" && e.key === "Enter") return; e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+});
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".copy"); if (!b) return;
+  const el = $(b.dataset.copy); if (!el) return;
+  const text = el.textContent;
+  try { await navigator.clipboard.writeText(text); }
+  catch (err) {
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+    b.textContent = "Press Ctrl+C"; setTimeout(() => { b.textContent = "Copy"; }, 1600); return;
+  }
+  b.textContent = "Copied"; b.classList.add("ok");
+  setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1200);
+});
+
+addEventListener("claude:export", e => e.detail.setRows("#card", R.map(r => ({
+  "Reel": String(r.n), "Start (s)": r.start.toFixed(1), "End (s)": r.end.toFixed(1),
+  "What it is": r.why, "Q1": r.q1 || "", "Q2": r.q2.join("; "),
+  "Q3": r.q3.map(([a, b]) => a + " > " + b + ((r.q3main || []).includes(a) && r.q3.length > 1 ? " (primary)" : "")).join("; "),
+  "Q4": [r.acct, r.persona, r.age].filter(Boolean).join(" / "),
+  "Q5": r.q5 ? (r.q5 + (r.q5other ? ": " + r.q5other : "")) : "",
+  "Q6": (r.q6 || []).map((x, k) => (k ? "secondary: " : "primary: ") + x).join("; "),
+  "Done": state.done.includes(r.n) ? "yes" : ""
+}))));
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => state);
+const start = d => { if (d && Array.isArray(d.done)) state = { i: d.i | 0, done: d.done }; render(); };
+if (hot && hot.ready) hot.ready(start); else start(null);
+}
+</script>
+</body>
+</html>
