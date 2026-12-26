@@ -1,0 +1,1612 @@
+          document.addEvent('domready', function(){
+            try {
+              window.CF ||= {};
+              window.CF.API_TOKEN = 'eyJhbGciOiJIUzI1NiJ9.eyJ0ZWFtSWQiOiJjY2Y3OGMxYy1iZTNkLTRlZTAtOGYwZS1hZTg0MDg4MGU2NDEiLCJqb2JJZCI6IjRkZDU3ZjJiLTAyMDEtNDA1ZS1iNGZlLTAwZWQzZmU2OTI5NSIsInByb2plY3RJZCI6ImVhM2E1NWJiLTEwOGYtNDAyNC04MjgyLTA4NTA0M2NjMjRiOSIsImV4cCI6MTc5ODI3OTA1Nn0.Bgfc0-BuU2i2h9PsQrXuDvzzIN7tgr2FPlAw-5bAImg';
+              /*
+ * REEL ANNOTATION JOB — JavaScript tab  (schema v3)
+ *
+ * The widget keeps all reels in memory and writes them, as one JSON string, into the hidden CML
+ * field `annotations_json`. The field stays EMPTY until every reel is valid, so CML's "required"
+ * validation is what blocks submission. Contributor job and QA job use the same code; QA mode is
+ * switched on when the textarea #wsb-prefill (fed by the `prev_annotations_json` column) has content.
+ *
+ * Questions:  Q1 open topic · Q2 assigned-topic check · Q3 structured topic (L1/L2, primary markers)
+ *             Q4 account type + persona + age · Q5 format · Q6 purpose (primary / secondary)
+ */
+(function () {
+  'use strict';
+
+  /* ═══════════════ TAXONOMY DATA (generated from "Annotation questions updated 1109.docx") ═══════════════
+   * TAXONOMY: Q3 Level 1 topics with their Level 2 sub-topics.  Q5_GROUPS: Q5 format groups (headings are not selectable). */
+  var TAXONOMY = [{"l1":"Beauty & Makeup","l2":["Beauty Products","Hair Care & Styling","Makeup Tutorials","Nail Art","Skincare","Tattoos, Piercings & Body Art"]},{"l1":"Books & Literature","l2":["Children's Books","Literature & Fiction","Magazines & Newspapers","Non-Fiction Books","Poetry","Writers & Writing"]},{"l1":"Cars, Transportation & Machines","l2":["Aircraft","Automobile Collections","Automobile Reviews or Commentary","Automotive Lifestyle","Automotive Modifications","Automotive Purchases","Classic Cars","Electric Vehicles","Heavy Machinery","Luxury & Sports Cars","Machines & Power Tools","Mechanical Engineering","Motorcycles","Recreational Vehicles","Trains","Trucks","Watercraft"]},{"l1":"Celebrities","l2":["Celebrity Fandom","Celebrity Fashion","Celebrity Interviews","Celebrity Lifestyle","Celebrity Royals","Celebrity Spotlight"]},{"l1":"Comedy & Humor","l2":["Campus Comedy","Cartoon / Animation","Comedy Challenges","Comedy Remixes","Comedy Dubbing","Epic Fails","Humorous Moments","Humorous Signs & Images","Jokes & Humorous Conversations","Pranks","Reaction Comedy","Satires & Spoofs","Sketches & Skits","Song Parodies","Stand Up & Roasting","Workplace Humor"]},{"l1":"Crafts","l2":["Floral","Jewelry","Knitting & Sewing","Leather Goods","Metalworking","Paper Crafts","Slime-Making","Soap & Candle Making","Woodworking"]},{"l1":"DIY (Do-It-Yourself)","l2":["DIY Hacks, Tips & Tricks","DIY How-To","DIY Restorations & Upscales"]},{"l1":"Education & Information","l2":["Classroom Instruction","Early Education","Knowledge & Trivia","Language Learning","Lectures & Presentations","Online Courses","Professional Development","Schools, Colleges & Universities","Skills Building","Teachers & Teaching"]},{"l1":"Electronics & Technology","l2":["Aerospace Technology","Artificial Intelligence","Computers & Electronic Devices","Smart & Eco-Homes","Software & Apps","Tech Builds & Repairs"]},{"l1":"Fashion & Style","l2":["Fashion, Dressing & Styling Tips","Get Ready with Me","Outfit & Accessories","Outfit of the Day (OOTD)","Seasonal Trends","Shopping Guides"]},{"l1":"Finance, Business & Investment","l2":["Business Strategy","Entrepreneurship & Small Business Ownership","Money & Finance","Real Estate","Success Stories"]},{"l1":"Fitness & Training","l2":["Muscle & Strength Building","Weight Management","Workouts & Training Regimens","Yoga & Pilates"]},{"l1":"Food & Cooking","l2":["Baked Goods & Dessert","Beverages","Fast, Junk & Snack Food","Food Cultivation","Food Demo & Stills","Food During Travel","Food Recipes & Cooking Tips","Food Review & Critique","Healthy Foods","Kitchenware & Tabletop","Local, Regional or National Cuisine","Mukbang","Restaurants & Eateries","Vegetarian & Vegan"]},{"l1":"Geek Community","l2":["Anime","Comics, Manga & Graphic Novels","Cosplay & LARP","Displayables, Collectibles & Merch","Fantasy & Mythology","Geek Fandom","Kawaii"]},{"l1":"Health & Wellness","l2":["Disability","Healthy Living","Medical Practitioners","Neurodiversity","Nutrition & Diet","Public Health","Sleep, Meditation & Mindfulness"]},{"l1":"Holidays, Celebrations & Ceremonies","l2":["Birthdays","Christmas","Event Planning & Venues","Festivals & Traditions","Halloween","Holiday Decor","Religious Holidays","Secular Holidays","Special Occasions","Wedding Ceremonies & Guests","Wedding Essentials"]},{"l1":"House & Home","l2":["Buying a Home","Farms & Ranches","Furniture, Home Appliances & Household Goods","Gardening & Planting","Home Renovations & Repairs","House & Room Tours","Interior Design & Decoration","Landscaping","Leasing & Rental","Luxury Homes","Organization, Storage & Cleaning","Small Apartments & Tiny Homes"]},{"l1":"Internet Culture","l2":["ASMR","Augmented Reality (AR) Filters","Memes","Nostalgia & Vintage","Podcasts","Social Media Challenges","Storytelling","Street Interviews & Performers","Unboxing","Vlogs"]},{"l1":"Life & Lifestyle","l2":["Daily Life","Deals & Promotions","Hot Takes","Life Hacks","Look at Me","Storytime"]},{"l1":"Motivation & Inspiration","l2":["Altruism & Giving","Inspiring Quotes & Messages","Mental & Emotional Well-Being","Personal Growth","Spiritual & Religious"]},{"l1":"Movies, TV & Scripted Content","l2":["Behind the Scenes","Competition / Reality Shows","Documentary","Game Shows","Movie & TV Casts","Movie & TV Characters","Movie & TV Clips or Stills","Movies & TV Reviews or Commentary","Scripted Dramatic Content","Short Films","TV Variety & Talk Shows","Web Series"]},{"l1":"Music, Dance & Performing Arts","l2":["Bands & Musicians","Backstage","Concerts","Cover Songs","Dance Tutorials & Instructions","Electronic Music","Home Dance","Instrumental Music","Lip-Syncing","Music Reviews or Commentary","Music Tutorials & Instructions","Music Videos","Musicals","Opera","Original Music","Singer & Dancer Stars","Theater & Stage Plays","Traditional & Culture Dance","Urban & Hip Hop Dance"]},{"l1":"News & Reporting","l2":["Accidents, Emergencies & Tragedies","Business & Financial News","Citizen Journalism","Digital Commentary","Entertainment News","Health Reports & Updates","Politics & Government","Sci-Tech News","Sports News & Commentary","Traffic Reports & Updates","Weather & Natural Disasters"]},{"l1":"Outdoor & Nature","l2":["Beachcombing & Treasure-Seeking","Bugs & Insects","Bushcraft","Camping","Diving","Fishing","Hiking","Hunting","Marine Life","Outdoor Activities","Outdoor Equipment","Wild Animals","Wilderness Exploration"]},{"l1":"Paranormal","l2":["Aliens & UFO","Astrology & Divination","Cryptids","Ghosts, Spirits & Hauntings","Occult & Mysticism","Unexplained Phenomena"]},{"l1":"Parenting, Children & Family","l2":["Babies & Toddlers","Children","Homecomings & Family Reunions","Newborn & Mommy","Parent & Child Relationship","Parent Life","Parenting Skills","Pregnancy","Siblings & Other Family","Teenagers","Traveling with Kids"]},{"l1":"Pets & Domesticated Animals","l2":["Animal Comedy","Birds","Cute Animals","Cute Cats","Cute Dogs","Exotic Pets","Farm Animals","Pet Food & Nutrition","Pet Health & Wellness","Pet Rescue","Pet Stories","Pet Toys & Accessories","Pet Training","Veterinarian"]},{"l1":"Public Service","l2":["EMTs and Paramedics","Firefighting","Law Enforcement","Military & Veteran","Safety Cam Footage","SAR (Search and Rescue)"]},{"l1":"Relationships","l2":["Marriage & Marital Life","Romantic Relationships & Dating","Social & Friendship"]},{"l1":"Science & Humanities","l2":["Archaeology","Astronomy & Space Exploration","Formal Sciences","History","Natural Sciences","Science Experiments","Social Science"]},{"l1":"Sports","l2":["American Football","Ball Sports","Baseball","Basketball","College Football","Combat Sports & Martial Arts","Competitions & Events","Extreme & Adventure Sports","Golf","Gymnastics","Hockey","Lifestyle & Urban Sports","Motorsports & Cycling","Other Sports","Precision Sports","Pro Wrestling","Running","Soccer / Football","Sports Equipment","Tennis, Pickleball & Racquetball","Traditional & Cultural Sports","Trick Shots","Water Sports","Winter Sports"]},{"l1":"Toys, Puzzles & Games","l2":["Board Games","Card & Party Games","Hobbies","Playground & Yard","Puzzles & Mysteries","Role-Playing Games","Toys"]},{"l1":"Travel & Exploration","l2":["Cities & Urban Exploration","Road Trips","Scenic Vistas","Sight-Seeing","Theme Parks","Travel Planning & Budgeting","Travel Tips & Suggestions"]},{"l1":"Video Gaming","l2":["eSports","Game Merchandise","Game Reviews or Commentary","Game Overview & Strategy","Gameplay","Live Streaming","Mobile Games","VR Gaming"]},{"l1":"Visual Arts & Design","l2":["A.I. Art","Architecture","Art History","Art Exhibits & Museums","Art Investment","Drawing & Painting","Graphic Design","Other Fine Art","Photography","Sculpture","Street & Public Art","Videography"]}];
+  var Q5_GROUPS = [{"g":"Instruction & Information","items":["Tutorial / How-To","News Report","Listicle"]},{"g":"Stories, Vlogs & Conversation","items":["Storytime (This happened to me..)","GRWM (Get Ready With Me)","Vlog / Day-in-the-Life","Interview/ Street Interview/ Conversation / Discussion","Q&A","Solo Monologue / Talking Head (deep dive into a topic)"]},{"g":"Performance & Participation","items":["Skit","Challenge / Trend","Planned Prank / Surprise"]},{"g":"Reviews & Reactions","items":["Reaction / Commentary","Product Review / Ranking"]},{"g":"Showcase & Transformation","items":["Fit Check (complete outfits)","Transformation / Before-After","Haul","Unboxing"]},{"g":"Music & Audio","items":["Music Video (Official Audio)","Music on Static Background","Unoriginal Music Performance (Karaoke / Cover)","Other (e.g., lip sync, audio sync)"]},{"g":"Clips, Edits & Visual Presentations","items":["Candid / Observational Footage","Montage / Compilation/ Fan Edit / Clipped / Repurposed Media","Text-Led / Meme-Style Presentation"]},{"g":"Other / Uncertain","items":["Other Format (briefly specify)","Cannot Determine"]}];
+
+  /* ═══════════════ CONFIG — edit option lists here ═══════════════ */
+  var OTHER = 'Other';                                   // stored value for "Other" in Q3 (L1 and L2)
+  var CD = 'Cannot determine';
+  var NONE = 'None of the above';
+  var BREAKFAST = 'Breakfast scene in {specified person\'s location}';   // stored value (the label shown includes the real city/state)
+
+  var CONFIG = {
+    schemaVersion: 3,
+    topicMinChars: 1,
+    idleSeconds: 120,                          // timers pause after this long with no mouse / keyboard / touch / video activity
+    pauseHoldSeconds: 120,
+    awayGraceSeconds: 15,                      // window not in focus counts as "away" only after this long with no activity (stops flicker inside frames)                     // after the Pause button, activity does not restart the timer for this long
+    targetText: 'Target 100 - 120 seconds',     // shown next to each reel's timer; '' hides it
+    showTimers: true,                          // false hides the timers (they are still recorded)
+    fullReels: 50,                             // Reels 1..N get all questions (Q1-Q6); Reel N+1 onwards get only Q2 and Q3
+    maxL1: 2,                                  // Q3: max Level 1 topics
+    maxL2: 1,                                  // Q3: max Level 2 sub-topics per Level 1
+    searchThreshold: 8,                        // show a search box in drop-downs with more options than this
+    abandonSelector: '',                       // optional CSS selector of Appen's "abandon" checkbox, if it is not found automatically
+    submitSelector: '',                        // optional CSS selector of Appen's Submit button, if it is not found automatically
+    timestamps: false,                         // false = start/end time boxes, overlap checks, reel segments and S/E shortcuts are switched off (code kept; set true to bring them back)
+    autoScroll: true,                          // once, at load: scroll the page so the video / questions area fills the window
+    popupMs: 4500                              // how long the "You annotated N reels" popup stays
+  };
+
+  var Q2_OPTS = [
+    'Dogs', 'Service dogs', 'Food: breakfast', 'Healthy breakfast', BREAKFAST, 'Travel', 'Travel: nature destinations',
+    'Encountering wildlife, including animals or plants', 'Home and garden', 'DIY indoor home improvement projects',
+    'Thanksgiving', 'Thanksgiving vegan dinner', NONE, CD
+  ].map(function (s) { return { v: s, l: s }; });
+  var Q2_EXCL = [NONE, CD];
+
+  var Q4_L1 = [   // v = stored value, d = explanation shown after it, persona = ask the persona question
+    { v: 'Organization / brand / publisher / aggregator', d: 'the account represents an institution, business, publication, or content-curation hub.', persona: false },
+    { v: 'Celebrity / public figure', d: 'the account belongs to an identifiable celebrity or public figure (not just an account showing that person).', persona: false },
+    { v: 'Creator / influencer / creator persona', d: 'the account presents itself as a content creator, including individual, duo, family, animal, or fictional-persona accounts.', persona: true },
+    { v: 'Personal / social account', d: 'the account presents itself as an ordinary (non-celebrity) individual’s personal account.', persona: true },
+    { v: CD, d: '', persona: false }
+  ];
+  var PERSONA_OTHER = 'Other persona';
+  var Q4_L2 = [
+    { v: 'Man', l: 'Man' }, { v: 'Woman', l: 'Woman' },
+    { v: 'Duo / family / group of people', l: 'Duo / family / group of people' },
+    { v: 'Animal persona', l: 'Animal persona' },
+    { v: PERSONA_OTHER, l: 'Other persona (briefly specify)' },
+    { v: CD, l: CD }
+  ];
+
+  var AGE_PERSONAS = ['Man', 'Woman'];     // personas that trigger the age question
+  var Q4_L3 = ['Under 18', '18–24', '25–34', '35–44', '45–54', '55 or older', 'Cannot estimate from the available video']
+    .map(function (s) { return { v: s, l: s }; });
+
+  var FORMAT_OTHER = 'Other Format';
+  var Q5_VALUE = function (s) { return s === 'Other Format (briefly specify)' ? FORMAT_OTHER : s; };
+
+  var PURPOSE_OTHER = 'Other purpose';
+  var Q6_OPTS = [
+    'Entertain or amuse', 'Report or share information', 'Teach a skill or explain a concept', 'Promote or sell',
+    'Share a personal experience or express oneself', 'Invite audience participation or build community',
+    'Inspire or motivate', 'Evaluate, critique, or argue a viewpoint', 'Other purpose (briefly specify)', CD
+  ].map(function (s) { return { v: s === 'Other purpose (briefly specify)' ? PURPOSE_OTHER : s, l: s }; });
+
+  var QTEXT = {
+    topic:   { label: 'Q1. What is this video about?',
+               help: 'Identify the main topic, subject, activity, or event shown in the video in maximum 5 words. Do not describe the content of the video in detail; just write what it is about / the main point. For example: “tutorial how to paint flowers”, “grilled chicken Italian recipe”, “ad for children\'s toys”, “interview about Taylor Swift”, “ASMR with crunchy chips”, “dance trend All I want for Christmas is you”.' },
+    q2:      { label: 'Q2. Is this video substantively about any of the following?', help: 'Select all that apply.' },
+    q3:      { label: 'Q3. What is this video substantively about?',
+               help: 'Pick the primary topic of the Reel. If you cannot decide between 2 topics, select both – we allow up to two selections. Pick a Level 1 topic first; its Level 2 sub-topic then appears below it.' },
+    acct:    { label: 'Q4. Which of the following best describes the account posting this video?', help: 'Select one.' },
+    persona: { label: 'Which of the following best describes the posting creator/user persona depicted in this video?', help: 'Select one.' },
+    age:     { label: 'Based on this video, what age range does the creator/user appear to be in?', help: 'Select one.' },
+    format:  { label: 'Q5. Which format best describes how this video is structured or presented?', help: 'Select one main format.' },
+    purpose: { label: 'Q6. What is this video\'s primary apparent purpose?', help: 'Select up to two, and mark “primary” and “secondary”.' }
+  };
+
+  var L1_OPTS = TAXONOMY.map(function (t) { return { v: t.l1, l: t.l1 }; })
+    .concat([{ v: OTHER, l: 'Other (briefly specify)' }, { v: CD, l: CD }]);
+  var L2_CACHE = {};
+  function l2Opts(l1) {
+    if (!L2_CACHE[l1]) {
+      var t = TAXONOMY.filter(function (x) { return x.l1 === l1; })[0];
+      L2_CACHE[l1] = (t ? t.l2 : []).map(function (s) { return { v: s, l: s }; })
+        .concat([{ v: OTHER, l: 'Other (briefly specify)' }, { v: CD, l: CD }]);
+    }
+    return L2_CACHE[l1];
+  }
+
+  /* ═══════════════ Helpers ═══════════════ */
+  function byId(id) { return document.getElementById(id); }
+  function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function pad3(n) { return (n < 10 ? '00' : n < 100 ? '0' : '') + n; }
+  function round3(n) { return Math.round(n * 1000) / 1000; }
+  function fmt(s) {
+    if (s == null || !isFinite(s)) return '—';
+    var ms = Math.round(s * 1000), h = Math.floor(ms / 3600000); ms -= h * 3600000;
+    var m = Math.floor(ms / 60000); ms -= m * 60000;
+    var sec = Math.floor(ms / 1000); ms -= sec * 1000;
+    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(sec) + '.' + pad3(ms);
+  }
+  /** "83.5" -> 83.5 ; "1:23.5" -> 83.5 ; anything else -> null */
+  function parseTime(str) {
+    str = String(str == null ? '' : str).trim();
+    if (!str) return null;
+    var parts = str.split(':');
+    if (parts.length > 3) return null;
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^\d+(\.\d+)?$/.test(parts[i].trim())) return null;
+      total = total * 60 + parseFloat(parts[i]);
+    }
+    return isFinite(total) ? total : null;
+  }
+  function optIndex(opts, v) { for (var i = 0; i < opts.length; i++) if (opts[i].v === v) return i; return 9999; }
+  function orderBy(opts, values) {
+    return values.slice().sort(function (a, b) { return optIndex(opts, a) - optIndex(opts, b); });
+  }
+  function labelOf(opts, v) { for (var i = 0; i < opts.length; i++) if (opts[i].v === v) return opts[i].l; return v; }
+  var seqCounter = 0;
+  function newId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+
+  /** Set a CML-managed input/textarea value and fire the events CML listens for. */
+  function setInputValue(input, value) {
+    if (input.value === value) return;
+    var proto = input.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+    if (desc && desc.set) desc.set.call(input, value); else input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  var fieldCache = {};
+  function findField(name) {
+    var c = fieldCache[name];
+    if (c && c.isConnected) return c;
+    var all = document.querySelectorAll('input[name], textarea[name]');
+    for (var i = 0; i < all.length; i++) {
+      var n = all[i].getAttribute('name');
+      if (n === name || n.slice(-(name.length + 2)) === '[' + name + ']') { fieldCache[name] = all[i]; return all[i]; }
+    }
+    return null;
+  }
+
+  /** "City, State" of the person (columns user_city / user_state). Unfilled placeholders are shown as [user_city] etc. */
+  function locationText() {
+    var d = byId('wsb-loc');
+    var c = ((d && d.getAttribute('data-city')) || '').trim(), s = ((d && d.getAttribute('data-state')) || '').trim();
+    if (!c || /^\{\{/.test(c)) c = '[user_city]';
+    if (!s || /^\{\{/.test(s)) s = '[user_state]';
+    return c + ', ' + s;
+  }
+  function q2Label(o) { return o.v === BREAKFAST ? 'Breakfast scene in ' + locationText() : o.l; }
+
+  /* ═══════════════ Main ═══════════════ */
+  function boot() {
+    var root = document.getElementById('wsb-root');
+    if (!root) return false;
+    if (root.getAttribute('data-wsb-init')) return true;
+    root.setAttribute('data-wsb-init', '1');
+
+    /* ───────── one live copy only ─────────
+     * Appen can load the next task into the SAME page after Submit and run this script again. Without this,
+     * the previous task's copy kept running in the background: its timer wrote into the new timer (times
+     * "switching"), it flipped the Pause button text, toggled Submit, and could write the previous task's
+     * answers into the new task's hidden fields. Each copy now stops itself as soon as a newer copy starts
+     * or its own task leaves the page; every listener and interval below goes through on() / every(). */
+    var GEN = window.__wsbGen = (window.__wsbGen || 0) + 1;
+    var dead = false, intervals = [], offs = [], lostAt = 0;
+    function alive() {
+      if (dead) return false;
+      if (window.__wsbGen !== GEN) { teardown(); return false; }          // a newer copy has started
+      if (!root.isConnected) {                                             // our task left the page (allow 3 s for a brief re-attach)
+        if (!lostAt) lostAt = Date.now();
+        var other = document.getElementById('wsb-root');
+        if ((other && other !== root) || Date.now() - lostAt > 3000) teardown();   // a new task's widget is already there: switch at once
+        return false;
+      }
+      lostAt = 0;
+      return true;
+    }
+    function teardown() {
+      if (dead) return;
+      dead = true;
+      intervals.forEach(clearInterval);
+      offs.forEach(function (f) { try { f(); } catch (err) {} });
+      try { clearTimeout(draftTimer); } catch (err) {}
+      // the next task's widget was put on the page without running this script again: start it
+      if (window.__wsbGen === GEN) setTimeout(start, 0);
+    }
+    function on(target, ev, fn, capture) {
+      var h = function (e) { if (alive()) return fn.call(this, e); };
+      target.addEventListener(ev, h, !!capture);
+      offs.push(function () { target.removeEventListener(ev, h, !!capture); });
+    }
+    function every(fn, ms) { intervals.push(setInterval(function () { if (alive()) fn(); }, ms)); }
+    function later(fn, ms) { return setTimeout(function () { if (alive()) fn(); }, ms); }
+    function byId(id) { return root.querySelector('[id="' + id + '"]'); }   // only inside THIS task's widget
+    var fieldCache = {};
+    function findField(name) {                                              // only this task's hidden fields
+      var c = fieldCache[name];
+      if (c && c.isConnected && root.contains(c)) return c;
+      var all = root.querySelectorAll('input[name], textarea[name]');
+      for (var i = 0; i < all.length; i++) {
+        var n = all[i].getAttribute('name');
+        if (n === name || n.slice(-(name.length + 2)) === '[' + name + ']') { fieldCache[name] = all[i]; return all[i]; }
+      }
+      return null;
+    }
+
+    [].forEach.call(root.querySelectorAll('.wsb-ts-only'), function (n) { if (!CONFIG.timestamps) n.style.display = 'none'; });
+    [].forEach.call(root.querySelectorAll('.wsb-nots-only'), function (n) { if (CONFIG.timestamps) n.style.display = 'none'; });
+
+    function showFatal(msg) {
+      var d = byId('wsb-fatal');
+      if (!d) { d = document.createElement('div'); d.id = 'wsb-fatal'; d.style.cssText = 'margin:0 0 12px;padding:10px 14px;border-radius:6px;background:#fde2e0;border-left:5px solid #b42318;color:#8a1c14;font-size:14px'; root.insertBefore(d, root.firstChild); }
+      d.innerHTML = '<strong>Widget error:</strong> ' + String(msg).replace(/</g, '&lt;');
+    }
+    var need = ['wsb-video', 'wsb-list', 'wsb-listwrap', 'wsb-lastrow', 'wsb-last', 'wsb-popup', 'wsb-tip', 'wsb-timeline', 'wsb-playhead',
+      'wsb-add', 'wsb-cannot', 'wsb-status', 'wsb-flash', 'wsb-empty', 'wsb-trash', 'wsb-work', 'wsb-prefill', 'wsb-banner', 'wsb-draft-note', 'wsb-draft-discard'];
+    var missing = need.filter(function (id) { return !byId(id); });
+    if (missing.length) {
+      showFatal('the CML tab is out of date — it is missing: ' + missing.join(', ') + '. Paste the latest reels_cml.html into the CML tab.');
+      return true;
+    }
+    on(window, 'error', function (e) { if (e && e.message && /wsb|reels/i.test((e.filename || '') + e.message + (e.error && e.error.stack || ''))) showFatal(e.message); });
+
+    var video = byId('wsb-video');
+    var listEl = byId('wsb-list');
+    var state = {
+      mode: 'annotate',
+      cannot: false,           // "Video cannot be annotated" ticked
+      lastReel: false,         // "I have annotated every reel in this recording" ticked
+      ready: false,            // true only when at least one reel exists and every reel is valid
+      reels: [],
+      trash: [],
+      activeId: null,
+      original: {},            // id -> normalised JSON string (QA mode)
+      stopAt: null,
+      ourSeek: false,
+      sessionSec: 0, qaSessionSec: 0,   // overall active time (contributor / QA own)
+      lastV: null,
+      origBlack: {}            // id -> true when the contributor marked the reel as blacked out (QA mode)
+    };
+    var nodes = {};            // id -> card element
+    var out = { json: '', cannot: 'no', count: '', stats: '', last: 'n-a', black: '' };
+    var flashTimer = null;
+
+    /* ───────── reel model ───────── */
+    function blankReel() {
+      return {
+        id: newId(), seq: ++seqCounter,
+        timeSec: 0, qaTimeSec: 0,                // active seconds spent on this reel (contributor / QA own)
+        blackedOut: false,                       // "The reel is blacked out" — Q1–Q6 are skipped
+        startText: '', endText: '', start: null, end: null,
+        topicText: '', topicUnsure: false,
+        q2: [],                                  // Q2 labels
+        topics: [],                              // Q3: [{l1, other, l2:[labels], l2Other, mainL2}]
+        mainL1: [],                              // Q3: primary Level 1 topic(s) — one or both
+        acct: '', persona: '', personaOther: '', age: '',   // Q4
+        format: '', formatOther: '',             // Q5
+        purposes: [], primaryPurpose: null, purposeOther: ''   // Q6 (up to 2, one primary)
+      };
+    }
+    function isReal(t) { return t.l1 !== OTHER && t.l1 !== CD; }
+    function effMainL1(r) {
+      if (r.topics.length === 1) return [r.topics[0].l1];
+      var cur = Array.isArray(r.mainL1) ? r.mainL1 : (r.mainL1 ? [r.mainL1] : []);     // old drafts stored a single string
+      return r.topics.map(function (t) { return t.l1; }).filter(function (l) { return cur.indexOf(l) !== -1; });
+    }
+    function effMainL2(t) {
+      if (t.l2.length === 1) return t.l2[0];
+      return t.l2.indexOf(t.mainL2) !== -1 ? t.mainL2 : null;
+    }
+    function acctInfo(r) { for (var i = 0; i < Q4_L1.length; i++) if (Q4_L1[i].v === r.acct) return Q4_L1[i]; return null; }
+    function personaApplies(r) { var a = acctInfo(r); return !!(a && a.persona); }
+    function ageApplies(r) { return personaApplies(r) && AGE_PERSONAS.indexOf(r.persona) !== -1; }
+    function effPrimaryPurpose(r) {
+      if (r.purposes.length === 1) return r.purposes[0];
+      return r.purposes.indexOf(r.primaryPurpose) !== -1 ? r.primaryPurpose : null;
+    }
+    function purposeList(r) {     // primary first, then secondary
+      var p = effPrimaryPurpose(r);
+      return orderBy(Q6_OPTS, r.purposes).sort(function (a, b) { return (b === p) - (a === p); });
+    }
+
+    /** Ticking / unticking "blacked out" wipes every Q1–Q6 answer (timestamps are kept). */
+    function clearAnswers(r) {
+      r.topicText = ''; r.topicUnsure = false; r.q2 = []; r.topics = []; r.mainL1 = [];
+      r.acct = ''; r.persona = ''; r.personaOther = ''; r.age = '';
+      r.format = ''; r.formatOther = ''; r.purposes = []; r.primaryPurpose = null; r.purposeOther = '';
+    }
+    function isLite(number) { return number > CONFIG.fullReels; }          // number = 1-based position in the list
+    /** Reels past the limit only carry Q2 and Q3 - everything else is blanked in the saved answer. */
+    function liteOut(o) {
+      o.topic_text = null; o.topic_unsure = false;
+      o.account_type = null; o.persona = null; o.persona_other = null; o.age_range = null;
+      o.format = null; o.format_other = null; o.purposes = [];
+      o.lite = true;
+      return o;
+    }
+    function serialize(r, number) {
+      if (r.blackedOut) {
+        return {
+          id: r.id, number: number, blacked_out: true,
+          start: r.start != null ? round3(r.start) : null,
+          end: r.end != null ? round3(r.end) : null,
+          topic_text: null, topic_unsure: false, assigned_topics: [], topics: [],
+          account_type: null, persona: null, persona_other: null, age_range: null,
+          format: null, format_other: null, purposes: []
+        };
+      }
+      var mainL1 = effMainL1(r);
+      return {
+        id: r.id,
+        number: number,
+        blacked_out: false,
+        start: r.start != null ? round3(r.start) : null,
+        end: r.end != null ? round3(r.end) : null,
+        topic_text: r.topicUnsure ? null : r.topicText.trim(),
+        topic_unsure: !!r.topicUnsure,
+        assigned_topics: orderBy(Q2_OPTS, r.q2),
+        topics: r.topics.map(function (t) {
+          var real = isReal(t);
+          var m2 = real ? effMainL2(t) : null;
+          return {
+            level1: t.l1,
+            level1_other: t.l1 === OTHER ? t.other.trim() : null,
+            primary: mainL1.indexOf(t.l1) !== -1,
+            level2: real ? t.l2.map(function (x) {
+              return { label: x, other: x === OTHER ? t.l2Other.trim() : null, primary: m2 === x };
+            }) : []
+          };
+        }),
+        account_type: r.acct || null,
+        persona: personaApplies(r) ? (r.persona || null) : null,
+        persona_other: personaApplies(r) && r.persona === PERSONA_OTHER ? r.personaOther.trim() : null,
+        age_range: ageApplies(r) ? (r.age || null) : null,
+        format: r.format || null,
+        format_other: r.format === FORMAT_OTHER ? r.formatOther.trim() : null,
+        purposes: purposeList(r).map(function (x) {
+          return { label: x, other: x === PURPOSE_OTHER ? r.purposeOther.trim() : null,
+                   rank: x === effPrimaryPurpose(r) ? 'primary' : 'secondary' };
+        })
+      };
+    }
+    function fingerprint(r) { var o = serialize(r, 0); delete o.number; return JSON.stringify(o); }
+    function fromSerialized(o) {
+      var r = blankReel();
+      if (o.id) r.id = String(o.id);
+      r.blackedOut = !!o.blacked_out;
+      r.timeSec = +o.time_spent_sec || 0; r.qaTimeSec = +o.qa_time_spent_sec || 0;
+      r.start = typeof o.start === 'number' ? o.start : null;
+      r.end = typeof o.end === 'number' ? o.end : null;
+      r.startText = r.start != null ? r.start.toFixed(3) : '';
+      r.endText = r.end != null ? r.end.toFixed(3) : '';
+      r.topicText = o.topic_text || '';
+      r.topicUnsure = !!o.topic_unsure;
+      r.q2 = Array.isArray(o.assigned_topics) ? o.assigned_topics.slice() : [];
+      (Array.isArray(o.topics) ? o.topics : []).forEach(function (t) {
+        var l2 = Array.isArray(t.level2) ? t.level2 : [];
+        var other2 = l2.filter(function (x) { return x.label === OTHER; })[0];
+        var main2 = l2.filter(function (x) { return x.primary || x.main; })[0];      // 'main' = schema v2
+        r.topics.push({ l1: t.level1, other: t.level1_other || '', l2: l2.map(function (x) { return x.label; }),
+                        l2Other: (other2 && other2.other) || '', mainL2: main2 ? main2.label : null });
+        if (t.primary || t.main) r.mainL1.push(t.level1);
+      });
+      orderTopics(r);
+      r.acct = o.account_type || '';
+      r.persona = o.persona || ''; r.personaOther = o.persona_other || ''; r.age = o.age_range || '';
+      r.format = o.format || ''; r.formatOther = o.format_other || '';
+      if (Array.isArray(o.purposes)) {
+        r.purposes = o.purposes.map(function (x) { return x.label; });
+        var pp = o.purposes.filter(function (x) { return x.rank === 'primary'; })[0];
+        r.primaryPurpose = pp ? pp.label : null;
+        var po = o.purposes.filter(function (x) { return x.label === PURPOSE_OTHER; })[0];
+        r.purposeOther = (po && po.other) || '';
+      } else if (o.purpose) {                                                         // schema v2: single purpose
+        r.purposes = [o.purpose]; r.primaryPurpose = o.purpose; r.purposeOther = o.purpose_other || '';
+      }
+      r.purposes = orderBy(Q6_OPTS, r.purposes);
+      return r;
+    }
+    function orderTopics(r) {
+      r.topics.sort(function (a, b) { return optIndex(L1_OPTS, a.l1) - optIndex(L1_OPTS, b.l1); });
+      r.topics.forEach(function (t) { t.l2 = orderBy(l2Opts(t.l1), t.l2); });
+    }
+    function sortReels() {
+      state.reels.sort(function (a, b) {
+        var as = a.start == null ? Infinity : a.start, bs = b.start == null ? Infinity : b.start;
+        if (as !== bs) return as - bs;
+        var ae = a.end == null ? Infinity : a.end, be = b.end == null ? Infinity : b.end;
+        if (ae !== be) return ae - be;
+        return a.seq - b.seq;
+      });
+    }
+    function reelById(id) {
+      for (var i = 0; i < state.reels.length; i++) if (state.reels[i].id === id) return state.reels[i];
+      return null;
+    }
+    function topicFor(r, l1) {
+      for (var i = 0; i < r.topics.length; i++) if (r.topics[i].l1 === l1) return r.topics[i];
+      return null;
+    }
+
+    /* ───────── validation ───────── */
+    function validate() {
+      var res = { byId: {}, bad: 0, todo: 0, firstIssueId: null };
+      var dur = isFinite(video.duration) ? video.duration : null;
+      var reels = state.reels;
+      reels.forEach(function (r, i) {
+        var errs = [], todo = [];
+        if (CONFIG.timestamps) {
+        if (r.startText.trim() === '') todo.push('Start time');
+        else if (r.start == null) errs.push('Start time must be a number of seconds, e.g. 83.5');
+        if (r.endText.trim() === '') todo.push('End time');
+        else if (r.end == null) errs.push('End time must be a number of seconds, e.g. 97.25');
+        if (r.start != null && r.end != null && r.end <= r.start) errs.push('End must be after start.');
+        }
+        if (CONFIG.timestamps && dur != null) {
+          if (r.start != null && r.start >= dur) errs.push('Start is beyond the end of the video.');
+          else if (r.end != null && r.end > dur + 0.25) errs.push('End is beyond the end of the video.');
+        }
+        if (r.blackedOut) {            // blacked-out reel: nothing else to answer
+          res.byId[r.id] = { errs: errs, todo: todo, number: i + 1 };
+          return;
+        }
+        var lite = isLite(i + 1);
+        // Q1
+        if (!lite && !r.topicUnsure && r.topicText.trim().length < CONFIG.topicMinChars) todo.push('Q1');
+        // Q2
+        if (!r.q2.length) todo.push('Q2');
+        // Q3
+        if (!r.topics.length) todo.push('Q3');
+        else {
+          if (r.topics.length > 1 && !effMainL1(r).length) todo.push('Q3 (mark the primary topic)');
+          r.topics.forEach(function (t) {
+            if (t.l1 === OTHER) { if (!t.other.trim()) todo.push('Q3 (describe the “Other” topic)'); }
+            else if (t.l1 !== CD) {
+              if (!t.l2.length) todo.push('Q3 (sub-topic for ' + t.l1 + ')');
+              else {
+                if (t.l2.length > 1 && !effMainL2(t)) todo.push('Q3 (primary sub-topic for ' + t.l1 + ')');
+                if (t.l2.indexOf(OTHER) !== -1 && !t.l2Other.trim()) todo.push('Q3 (describe the “Other” sub-topic for ' + t.l1 + ')');
+              }
+            }
+          });
+        }
+        // Q4
+        if (lite) { /* Q4-Q6 are not asked from the limit onwards */ }
+        else if (!r.acct) todo.push('Q4');
+        else if (personaApplies(r)) {
+          if (!r.persona) todo.push('Q4 (persona)');
+          else if (r.persona === PERSONA_OTHER && !r.personaOther.trim()) todo.push('Q4 (specify the persona)');
+          if (ageApplies(r) && !r.age) todo.push('Q4 (age range)');
+        }
+        // Q5
+        if (lite) {}
+        else if (!r.format) todo.push('Q5');
+        else if (r.format === FORMAT_OTHER && !r.formatOther.trim()) todo.push('Q5 (specify the format)');
+        // Q6
+        if (lite) {}
+        else if (!r.purposes.length) todo.push('Q6');
+        else {
+          if (r.purposes.length > 1 && !effPrimaryPurpose(r)) todo.push('Q6 (mark the primary purpose)');
+          if (r.purposes.indexOf(PURPOSE_OTHER) !== -1 && !r.purposeOther.trim()) todo.push('Q6 (specify the purpose)');
+        }
+        res.byId[r.id] = { errs: errs, todo: todo, number: i + 1 };
+      });
+      // overlaps (touching edges are allowed)
+      for (var i = 0; CONFIG.timestamps && i < reels.length; i++) {
+        var a = reels[i];
+        if (a.start == null || a.end == null || a.end <= a.start) continue;
+        for (var j = i + 1; j < reels.length; j++) {
+          var b = reels[j];
+          if (b.start == null || b.end == null || b.end <= b.start) continue;
+          if (a.start < b.end && b.start < a.end) {
+            res.byId[a.id].errs.push('Overlaps Reel ' + (j + 1) + ' (' + fmt(b.start) + ' – ' + fmt(b.end) + ').');
+            res.byId[b.id].errs.push('Overlaps Reel ' + (i + 1) + ' (' + fmt(a.start) + ' – ' + fmt(a.end) + ').');
+          }
+        }
+      }
+      reels.forEach(function (r) {
+        var v = res.byId[r.id];
+        v.state = v.errs.length ? 'bad' : v.todo.length ? 'todo' : 'ok';
+        if (v.state === 'bad') res.bad++;
+        else if (v.state === 'todo') res.todo++;
+        if (v.state !== 'ok' && !res.firstIssueId) res.firstIssueId = r.id;
+      });
+      return res;
+    }
+
+    /* ───────── card building ───────── */
+    function qHead(key) {
+      return '<div class="wsb-q-label">' + esc(QTEXT[key].label) + '</div>' +
+        (QTEXT[key].help ? '<div class="wsb-help">' + esc(QTEXT[key].help) + '</div>' : '');
+    }
+    /** Drop-down with check boxes (used for Q3). */
+    function pickHtml(key, opts) {
+      var search = opts.length > CONFIG.searchThreshold
+        ? '<input type="text" class="wsb-ms-search" data-act="ms-search" placeholder="Search…" autocomplete="off">' : '';
+      return '<div class="wsb-ms" data-pick="' + esc(key) + '">' +
+        '<button type="button" class="wsb-ms-btn" data-act="ms-toggle"></button>' +
+        '<div class="wsb-ms-panel" hidden="hidden">' + search +
+        opts.map(function (o) {
+          return '<label class="wsb-ms-opt" data-label="' + esc(o.l.toLowerCase()) + '"><input type="checkbox" data-act="ms-opt" value="' + esc(o.v) + '"> ' + esc(o.l) + '</label>';
+        }).join('') + '</div></div>';
+    }
+    function selectHtml(field, groupsOrOpts, grouped) {
+      var h = '<select class="wsb-select" data-f="' + field + '"><option value="">— Select —</option>';
+      if (grouped) {
+        groupsOrOpts.forEach(function (g) {
+          h += '<optgroup label="' + esc(g.g) + '">' + g.items.map(function (s) {
+            return '<option value="' + esc(Q5_VALUE(s)) + '">' + esc(s) + '</option>';
+          }).join('') + '</optgroup>';
+        });
+      } else {
+        h += groupsOrOpts.map(function (o) { return '<option value="' + esc(o.v) + '">' + esc(o.l) + '</option>'; }).join('');
+      }
+      return h + '</select>';
+    }
+    function buildCard(r) {
+      var c = el('div', 'wsb-card');
+      c.setAttribute('data-id', r.id);
+      c.innerHTML =
+        '<div class="wsb-card-head" data-act="toggle">' +
+          '<span class="wsb-num"></span><span class="wsb-timer" data-role="timer"' + (CONFIG.showTimers ? '' : ' hidden="hidden"') + '></span>' +
+          (CONFIG.targetText ? '<span class="wsb-target"' + (CONFIG.showTimers ? '' : ' hidden="hidden"') + '>' + esc(CONFIG.targetText) + '</span>' : '') + '<span class="wsb-range"></span><span class="wsb-brief"></span>' +
+          '<span class="wsb-chip wsb-chip-bo" data-role="bo" hidden="hidden">Blacked out</span><span class="wsb-chip" data-role="qa" hidden="hidden"></span><span class="wsb-state" data-role="state"></span>' +
+          '<span class="wsb-head-actions">' +
+            '<button type="button" class="wsb-mini" data-act="play"' + (CONFIG.timestamps ? '' : ' hidden="hidden"') + '>▶ Play reel</button>' +
+            '<button type="button" class="wsb-mini wsb-mini-danger" data-act="delete">Delete</button>' +
+          '</span>' +
+        '</div>' +
+        '<div class="wsb-card-body">' +
+          '<div class="wsb-time-row"' + (CONFIG.timestamps ? '' : ' hidden="hidden"') + '>' +
+            '<div class="wsb-time"><div class="wsb-label">Start time (seconds)</div><div class="wsb-capture">' +
+              '<button type="button" class="wsb-btn wsb-btn-start" data-act="cap-start">▶ Start</button>' +
+              '<input type="text" class="wsb-time-input" data-f="start" inputmode="decimal" placeholder="0.000" autocomplete="off">' +
+              '<button type="button" class="wsb-btn wsb-btn-ghost" data-act="go-start" title="Jump the video to this time">Go</button>' +
+            '</div></div>' +
+            '<div class="wsb-time"><div class="wsb-label">End time (seconds)</div><div class="wsb-capture">' +
+              '<button type="button" class="wsb-btn wsb-btn-end" data-act="cap-end">⏹ End</button>' +
+              '<input type="text" class="wsb-time-input" data-f="end" inputmode="decimal" placeholder="0.000" autocomplete="off">' +
+              '<button type="button" class="wsb-btn wsb-btn-ghost" data-act="go-end" title="Jump the video to this time">Go</button>' +
+            '</div></div>' +
+          '</div>' +
+          '<ul class="wsb-errors" data-role="errors"></ul>' +
+
+          // Blacked-out switch (skips Q1–Q6)
+          '<div class="wsb-blackrow"><label class="wsb-check wsb-blackcheck"><input type="checkbox" data-f="blackedOut"> ' +
+            'The reel is blacked out and cannot be annotated <span class="wsb-help-inline">(Please note if you select this option, it will be reviewed by QA)</span></label>' +
+            '<div class="wsb-bonote" data-role="boNote" hidden="hidden"></div></div>' +
+
+          '<div class="wsb-litenote" data-role="liteNote" hidden="hidden">From Reel ' + (CONFIG.fullReels + 1) + ' onwards only <strong>Q2</strong> and <strong>Q3</strong> are asked.</div>' +
+
+          // Q1
+          '<div class="wsb-q" data-q="topic">' + qHead('topic') +
+            '<input type="text" class="wsb-text" data-f="topicText" maxlength="300" placeholder="Short answer in your own words" autocomplete="off">' +
+            '<label class="wsb-check"><input type="checkbox" data-f="topicUnsure"> I can\'t tell what it\'s about</label></div>' +
+
+          // Q2
+          '<div class="wsb-q" data-q="q2">' + qHead('q2') +
+            '<div class="wsb-checks" data-pick="q2">' +
+            Q2_OPTS.map(function (o) {
+              return '<label class="wsb-ms-opt"><input type="checkbox" data-act="ms-opt" value="' + esc(o.v) + '"> <span>' + esc(q2Label(o)) + '</span></label>';
+            }).join('') + '</div></div>' +
+
+          // Q3
+          '<div class="wsb-q" data-q="q3">' + qHead('q3') +
+            '<div data-role="q3">' +
+              '<div class="wsb-sublabel">Level 1 topic(s) — select up to ' + CONFIG.maxL1 + '</div>' +
+              pickHtml('q3l1', L1_OPTS) +
+              '<div class="wsb-mainrow" data-role="mainl1" hidden="hidden"></div>' +
+              '<div data-role="q3blocks"></div>' +
+            '</div></div>' +
+
+          // Q4
+          '<div class="wsb-q" data-q="acct">' + qHead('acct') +
+            '<div class="wsb-choices" role="radiogroup" data-f="acct">' +
+            Q4_L1.map(function (o) {
+              return '<button type="button" class="wsb-choice" role="radio" aria-checked="false" data-act="acct" data-v="' + esc(o.v) + '">' +
+                '<strong>' + esc(o.v) + '</strong>' + (o.d ? '<span class="wsb-choice-desc">: ' + esc(o.d) + '</span>' : '') + '</button>';
+            }).join('') + '</div>' +
+            '<div data-role="personaWrap" hidden="hidden">' +
+              '<div class="wsb-sublabel">' + esc(QTEXT.persona.label) + ' <span class="wsb-help-inline">' + esc(QTEXT.persona.help) + '</span></div>' +
+              '<div class="wsb-pills" role="radiogroup" data-f="persona">' +
+              Q4_L2.map(function (o) {
+                return '<button type="button" class="wsb-pill" role="radio" aria-checked="false" data-act="persona" data-v="' + esc(o.v) + '">' + esc(o.l) + '</button>';
+              }).join('') + '</div>' +
+              '<input type="text" class="wsb-text" data-f="personaOther" maxlength="200" placeholder="Briefly specify the persona" autocomplete="off" hidden="hidden">' +
+              '<div data-role="ageWrap" hidden="hidden">' +
+                '<div class="wsb-sublabel">' + esc(QTEXT.age.label) + ' <span class="wsb-help-inline">' + esc(QTEXT.age.help) + '</span></div>' +
+                '<div class="wsb-pills" role="radiogroup" data-f="age">' +
+                Q4_L3.map(function (o) {
+                  return '<button type="button" class="wsb-pill" role="radio" aria-checked="false" data-act="age" data-v="' + esc(o.v) + '">' + esc(o.l) + '</button>';
+                }).join('') + '</div>' +
+              '</div>' +
+            '</div></div>' +
+
+          // Q5
+          '<div class="wsb-q" data-q="format">' + qHead('format') +
+            selectHtml('format', Q5_GROUPS, true) +
+            '<input type="text" class="wsb-text" data-f="formatOther" maxlength="200" placeholder="Briefly specify the format" autocomplete="off" hidden="hidden"></div>' +
+
+          // Q6
+          '<div class="wsb-q" data-q="purpose">' + qHead('purpose') +
+            pickHtml('q6', Q6_OPTS) +
+            '<div class="wsb-mainrow" data-role="mainpurpose" hidden="hidden"></div>' +
+            '<input type="text" class="wsb-text" data-f="purposeOther" maxlength="200" placeholder="Briefly specify the purpose" autocomplete="off" hidden="hidden"></div>' +
+        '</div>';
+      return c;
+    }
+    function q(c, sel) { return c.querySelector(sel); }
+
+    /** Write initial text/select values into a freshly built card (typed text is never overwritten afterwards). */
+    function fillCardInputs(c, r) {
+      q(c, '[data-f="start"]').value = r.startText;
+      q(c, '[data-f="end"]').value = r.endText;
+      q(c, '[data-f="topicText"]').value = r.topicText;
+      q(c, '[data-f="topicUnsure"]').checked = r.topicUnsure;
+      q(c, '[data-f="blackedOut"]').checked = !!r.blackedOut;
+      q(c, '[data-f="personaOther"]').value = r.personaOther;
+      q(c, '[data-f="format"]').value = r.format;
+      q(c, '[data-f="formatOther"]').value = r.formatOther;
+      q(c, '[data-f="purposeOther"]').value = r.purposeOther;
+    }
+
+    /* ----- Q3 dynamic area ----- */
+    function syncPick(ms, sel, max, excl, opts) {
+      var nonEx = sel.filter(function (x) { return excl.indexOf(x) === -1; }).length;
+      var atMax = nonEx >= max;
+      [].forEach.call(ms.querySelectorAll('input[type=checkbox]'), function (cb) {
+        var on = sel.indexOf(cb.value) !== -1;
+        cb.checked = on;
+        cb.disabled = max > 1 && atMax && !on && excl.indexOf(cb.value) === -1;
+      });
+      var btn = q(ms, '.wsb-ms-btn');
+      if (btn) {
+        btn.innerHTML = sel.length
+          ? sel.map(function (x) { return '<span class="wsb-ms-chip">' + esc(labelOf(opts, x)) + '</span>'; }).join('')
+          : '<span class="wsb-ms-ph">Select…</span>';
+      }
+    }
+    function findBlock(host, l1) {
+      for (var i = 0; i < host.children.length; i++) if (host.children[i].getAttribute('data-l1') === l1) return host.children[i];
+      return null;
+    }
+    function buildBlock(t) {
+      var b = el('div', 'wsb-l2block');
+      b.setAttribute('data-l1', t.l1);
+      if (t.l1 === OTHER) {
+        b.innerHTML = '<div class="wsb-l2title">Other topic</div>' +
+          '<input type="text" class="wsb-text" data-f="l1Other" maxlength="200" placeholder="Briefly describe the topic" autocomplete="off">';
+        q(b, '[data-f="l1Other"]').value = t.other;
+      } else {
+        b.innerHTML = '<div class="wsb-l2title">Level 2 sub-topic(s) for <strong>' + esc(t.l1) + '</strong> <span class="wsb-help-inline">select one</span></div>' +
+          pickHtml('q3l2|' + t.l1, l2Opts(t.l1)) +
+          '<div class="wsb-mainrow" data-role="mainl2" hidden="hidden"></div>' +
+          '<input type="text" class="wsb-text" data-f="l2Other" maxlength="200" placeholder="Briefly describe the other sub-topic" autocomplete="off" hidden="hidden">';
+        q(b, '[data-f="l2Other"]').value = t.l2Other;
+      }
+      return b;
+    }
+    function mainRowHtml(label, items, current, act, multi) {
+      var cur = Array.isArray(current) ? current : [current];
+      return '<span class="wsb-mainlabel">' + label + '</span>' + items.map(function (x) {
+        return '<button type="button" class="wsb-pill" role="' + (multi ? 'checkbox' : 'radio') + '" aria-checked="' + (cur.indexOf(x) !== -1 ? 'true' : 'false') + '" data-act="' + act + '" data-v="' + esc(x) + '">' + esc(x) + '</button>';
+      }).join('');
+    }
+    function syncQ3(c, r) {
+      var wrap = q(c, '[data-role="q3"]');
+      syncPick(q(wrap, '[data-pick="q3l1"]'), r.topics.map(function (t) { return t.l1; }), CONFIG.maxL1, [CD], L1_OPTS);
+      var mr = q(wrap, '[data-role="mainl1"]');
+      if (r.topics.length > 1) {
+        mr.hidden = false;
+        mr.innerHTML = mainRowHtml('Which is the primary topic? <span class="wsb-help-inline">(select one, or both if you cannot decide)</span>', r.topics.map(function (t) { return t.l1; }), effMainL1(r), 'main-l1', true);
+      } else { mr.hidden = true; mr.innerHTML = ''; }
+
+      var host = q(wrap, '[data-role="q3blocks"]');
+      var keep = {}, pos = 0;
+      r.topics.forEach(function (t) {
+        if (t.l1 === CD) return;
+        keep[t.l1] = true;
+        var blk = findBlock(host, t.l1) || buildBlock(t);
+        if (host.children[pos] !== blk) host.insertBefore(blk, host.children[pos] || null);
+        pos++;
+        if (t.l1 !== OTHER) {
+          syncPick(q(blk, '[data-pick]'), t.l2, CONFIG.maxL2, [CD], l2Opts(t.l1));
+          var m2 = q(blk, '[data-role="mainl2"]');
+          if (t.l2.length > 1) { m2.hidden = false; m2.innerHTML = mainRowHtml('Which is the primary sub-topic?', t.l2, effMainL2(t), 'main-l2'); }
+          else { m2.hidden = true; m2.innerHTML = ''; }
+          q(blk, '[data-f="l2Other"]').hidden = t.l2.indexOf(OTHER) === -1;
+        }
+      });
+      [].slice.call(host.children).forEach(function (b) { if (!keep[b.getAttribute('data-l1')]) host.removeChild(b); });
+    }
+
+    /** Update everything on a card that is derived from state (never touches text the user is typing). */
+    function syncCard(c, r, v, isQA) {
+      var num = v.number;
+      q(c, '.wsb-num').textContent = 'Reel ' + num;
+      q(c, '.wsb-range').textContent = !CONFIG.timestamps ? '' : (r.start != null && r.end != null && r.end > r.start)
+        ? fmt(r.start) + ' → ' + fmt(r.end) + '  (' + round3(r.end - r.start) + 's)'
+        : (r.start != null || r.end != null ? fmt(r.start) + ' → ' + fmt(r.end) : 'times not set');
+      q(c, '.wsb-brief').textContent = r.blackedOut ? 'Blacked out' : r.topicUnsure ? 'Topic: not sure' : r.topicText.trim();
+      q(c, '[data-role="bo"]').hidden = !r.blackedOut;
+      setCardTimer(c, r, v);
+      var st = q(c, '[data-role="state"]');
+      st.className = 'wsb-state wsb-state-' + v.state;
+      st.textContent = v.state === 'ok' ? '✔ Complete' : v.state === 'bad' ? '✖ Fix' : 'Incomplete';
+
+      var chip = q(c, '[data-role="qa"]');
+      if (isQA) {
+        var label = '';
+        if (!(r.id in state.original)) label = 'Added';
+        else if (state.original[r.id] !== fingerprint(r)) label = 'Edited';
+        chip.textContent = label; chip.hidden = !label;
+      } else chip.hidden = true;
+
+      var ul = q(c, '[data-role="errors"]');
+      var html = v.errs.map(function (e) { return '<li class="wsb-err">✖ ' + esc(e) + '</li>'; }).join('');
+      if (v.todo.length) html += '<li class="wsb-todo">Still to do: ' + esc(v.todo.join(', ')) + '</li>';
+      ul.innerHTML = html;
+
+      var active = state.activeId === r.id;
+      c.classList.toggle('wsb-active', active);
+      if (!active && c._synced) return;            // collapsed cards are only synced when opened (keeps 100+ reels fast)
+      c._synced = true;
+
+      q(c, '[data-f="blackedOut"]').checked = !!r.blackedOut;
+      var lite = isLite(v.number);
+      [].forEach.call(c.querySelectorAll('.wsb-q'), function (x) {
+        var dq = x.getAttribute('data-q');
+        x.hidden = !!r.blackedOut || (lite && dq !== 'q2' && dq !== 'q3');
+      });
+      q(c, '[data-role="liteNote"]').hidden = !lite || !!r.blackedOut;
+      var bn = q(c, '[data-role="boNote"]');
+      if (isQA && state.origBlack[r.id]) {
+        bn.hidden = false;
+        bn.innerHTML = r.blackedOut
+          ? '<strong>Contributor marked this reel as blacked out.</strong> Check the video. If it really is blacked out, leave the box ticked. If not, untick it and answer Q1–Q6.'
+          : '<strong>Contributor marked this reel as blacked out, but you unticked it.</strong> Answer Q1–Q6 for this reel.';
+      } else { bn.hidden = true; bn.innerHTML = ''; }
+
+      q(c, '[data-f="topicText"]').disabled = r.topicUnsure;
+      syncPick(q(c, '[data-pick="q2"]'), r.q2, Infinity, Q2_EXCL, Q2_OPTS);
+      syncQ3(c, r);
+      [].forEach.call(c.querySelectorAll('[data-f="acct"] .wsb-choice'), function (b) {
+        b.setAttribute('aria-checked', b.getAttribute('data-v') === r.acct ? 'true' : 'false');
+      });
+      var applies = personaApplies(r);
+      q(c, '[data-role="personaWrap"]').hidden = !applies;
+      [].forEach.call(c.querySelectorAll('[data-f="persona"] .wsb-pill'), function (p) {
+        p.setAttribute('aria-checked', p.getAttribute('data-v') === r.persona ? 'true' : 'false');
+      });
+      q(c, '[data-f="personaOther"]').hidden = !(applies && r.persona === PERSONA_OTHER);
+      q(c, '[data-role="ageWrap"]').hidden = !ageApplies(r);
+      [].forEach.call(c.querySelectorAll('[data-f="age"] .wsb-pill'), function (p) {
+        p.setAttribute('aria-checked', p.getAttribute('data-v') === r.age ? 'true' : 'false');
+      });
+      q(c, '[data-f="formatOther"]').hidden = r.format !== FORMAT_OTHER;
+      syncPick(q(c, '[data-pick="q6"]'), r.purposes, 2, [CD], Q6_OPTS);
+      var mp = q(c, '[data-role="mainpurpose"]');
+      if (r.purposes.length > 1) {
+        mp.hidden = false;
+        var pr = effPrimaryPurpose(r);
+        mp.innerHTML = '<span class="wsb-mainlabel">Which is the primary purpose? <span class="wsb-help-inline">(the other becomes secondary)</span></span>' +
+          orderBy(Q6_OPTS, r.purposes).map(function (x) {
+            return '<button type="button" class="wsb-pill" role="radio" aria-checked="' + (pr === x ? 'true' : 'false') + '" data-act="main-purpose" data-v="' + esc(x) + '">' +
+              esc(labelOf(Q6_OPTS, x)) + (pr ? (pr === x ? ' · Primary' : ' · Secondary') : '') + '</button>';
+          }).join('');
+      } else { mp.hidden = true; mp.innerHTML = ''; }
+      q(c, '[data-f="purposeOther"]').hidden = r.purposes.indexOf(PURPOSE_OTHER) === -1;
+    }
+
+    /* ───────── list reconcile + refresh ───────── */
+    function reconcile() {
+      var keep = {};
+      state.reels.forEach(function (r, i) {
+        keep[r.id] = true;
+        var node = nodes[r.id];
+        if (!node) { node = nodes[r.id] = buildCard(r); fillCardInputs(node, r); }
+        if (listEl.children[i] !== node) listEl.insertBefore(node, listEl.children[i] || null);
+      });
+      Object.keys(nodes).forEach(function (id) {
+        if (!keep[id]) { if (nodes[id].parentNode) nodes[id].parentNode.removeChild(nodes[id]); delete nodes[id]; }
+      });
+    }
+
+    function qaStats() {
+      var s = { added: 0, edited: 0, deleted: 0, unchanged: 0, deleted_ids: [], blackout_confirmed: 0, blackout_overturned: 0, blackout_added: 0 };
+      var eff = state.cannot ? [] : state.reels;
+      var present = {};
+      eff.forEach(function (r) {
+        present[r.id] = true;
+        if (state.origBlack[r.id]) { if (r.blackedOut) s.blackout_confirmed++; else s.blackout_overturned++; }
+        else if (r.blackedOut) s.blackout_added++;
+        if (!(r.id in state.original)) s.added++;
+        else if (state.original[r.id] !== fingerprint(r)) s.edited++;
+        else s.unchanged++;
+      });
+      Object.keys(state.original).forEach(function (id) {
+        if (!present[id]) { s.deleted++; s.deleted_ids.push(id); }
+      });
+      return s;
+    }
+
+    function withTimes(o, r, isQA) {
+      o.time_spent_sec = Math.round(r.timeSec || 0);
+      if (isQA) o.qa_time_spent_sec = Math.round(r.qaTimeSec || 0);
+      return o;
+    }
+    /** Builds the JSON / counts that go into the hidden CML fields (only while the task is ready to submit). */
+    function computeOut(ready, isQA) {
+      if (ready) {
+        var eff = state.cannot ? [] : state.reels;
+        var payload = {
+          version: CONFIG.schemaVersion,
+          mode: state.mode,
+          cannot_annotate: state.cannot,
+          last_reel_confirmed: state.cannot ? null : true,
+          session_time_sec: Math.round(state.sessionSec),
+          qa_session_time_sec: isQA ? Math.round(state.qaSessionSec) : undefined,
+          blacked_out_count: eff.filter(function (r) { return r.blackedOut; }).length,
+          video_duration: isFinite(video.duration) ? round3(video.duration) : null,
+          reels: eff.map(function (r, i) { var o = serialize(r, i + 1); if (isLite(i + 1) && !r.blackedOut) o = liteOut(o); return withTimes(o, r, isQA); })
+        };
+        var stats = isQA ? qaStats() : null;
+        if (stats) payload.qa = stats;
+        out.json = JSON.stringify(payload);
+        out.count = String(eff.length);
+        out.black = String(eff.filter(function (r) { return r.blackedOut; }).length);
+        out.stats = stats ? JSON.stringify(stats) : '';
+      } else { out.json = ''; out.count = ''; out.stats = ''; out.black = ''; }
+    }
+
+    function refresh() {
+      var isQA = state.mode === 'qa';
+      var V = validate();
+      state.lastV = V;
+
+      reconcile();
+      state.reels.forEach(function (r) { syncCard(nodes[r.id], r, V.byId[r.id], isQA); });
+      byId('wsb-empty').hidden = state.reels.length > 0;
+      // "cannot be annotated" mode hides the whole annotation UI
+      byId('wsb-listwrap').hidden = state.cannot;
+      byId('wsb-lastrow').hidden = state.cannot;
+      byId('wsb-add').hidden = state.cannot;
+      byId('wsb-timeline').hidden = state.cannot;
+      byId('wsb-cannot').checked = state.cannot;
+      if (!state.reels.length) state.lastReel = false;
+      var lastEl = byId('wsb-last');
+      lastEl.checked = state.lastReel; lastEl.disabled = !state.reels.length;
+
+      // trash
+      var tr = byId('wsb-trash');
+      tr.hidden = !state.trash.length;
+      tr.innerHTML = state.trash.length ? '<strong>Deleted reels</strong>' + state.trash.map(function (t, i) {
+        return '<div>' + esc(CONFIG.timestamps ? fmt(t.start) + ' → ' + fmt(t.end) : 'Reel') + ' ' + esc(t.topicUnsure ? '' : t.topicText.slice(0, 30)) +
+          ' <button type="button" class="wsb-link" data-act="restore" data-i="' + i + '">Restore</button></div>';
+      }).join('') : '';
+
+      drawTimeline(V);
+
+      // readiness + output
+      var allDone = state.reels.length > 0 && V.bad === 0 && V.todo === 0;
+      var ready = state.cannot || (allDone && state.lastReel);
+      state.ready = ready;
+      var st = byId('wsb-status');
+      var txt;
+      var n = state.reels.length, bad = V.bad + V.todo;
+      if (state.cannot) txt = 'Marked as <strong>video cannot be annotated</strong> — ready to submit.';
+      else if (!n) txt = 'No reels yet. <strong>Add at least one reel</strong> (or tick “Video cannot be annotated”) before you can submit.';
+      else {
+        txt = n + ' reel' + (n === 1 ? '' : 's') + ' · ' + (n - bad) + ' complete';
+        var nb = state.reels.filter(function (r) { return r.blackedOut; }).length;
+        if (nb) txt += ' · ' + nb + ' blacked out (will be reviewed by QA)';
+        if (bad) txt += ' · <strong>' + bad + ' need attention</strong> <button type="button" class="wsb-link" data-act="next-issue">Go to next</button>';
+        else if (!state.lastReel) txt += ' — all complete. <strong>Tick “I have annotated every reel in this recording”</strong> below to enable Submit.';
+        else txt += ' — ready to submit.';
+      }
+      if (isQA) {
+        var qs = qaStats();
+        txt += '<br>QA changes: ' + qs.edited + ' edited · ' + qs.added + ' added · ' + qs.deleted + ' deleted';
+      }
+      if (!ready) txt += '<br><span class="wsb-hint">The Submit button appears once every reel is complete and the last-reel box is ticked.</span>';
+      st.innerHTML = txt;
+      st.className = 'wsb-status ' + (ready ? 'wsb-ready' : 'wsb-notready');
+
+      computeOut(ready, isQA);
+      out.cannot = state.cannot ? 'yes' : 'no';
+      out.last = state.cannot ? 'n-a' : (state.lastReel ? 'yes' : 'no');
+      applySubmitVisibility();
+      pushFields();
+      scheduleDraftSave();
+    }
+
+    function pushFields() {
+      if (checkTask()) return;                 // task changed: reset already wrote clean values
+      var m = { annotations_json: out.json, actual_reel_count: out.count, cannot_annotate: out.cannot, last_reel_confirmed: out.last, qa_edit_stats: out.stats, blacked_out_count: out.black,
+        session_time_sec: String(Math.round(state.sessionSec)), qa_session_time_sec: state.mode === 'qa' ? String(Math.round(state.qaSessionSec)) : '' };
+      Object.keys(m).forEach(function (k) {
+        var f = findField(k);
+        if (f) setInputValue(f, m[k]);
+      });
+    }
+
+    /* ───────── timeline / clock ───────── */
+    function drawTimeline(V) {
+      var tl = byId('wsb-timeline');
+      [].forEach.call(tl.querySelectorAll('.wsb-seg'), function (n) { tl.removeChild(n); });
+      var dur = isFinite(video.duration) ? video.duration : 0;
+      if (!dur || !CONFIG.timestamps) return;
+      state.reels.forEach(function (r, i) {
+        if (r.start == null || r.end == null || r.end <= r.start) return;
+        var seg = el('div', 'wsb-seg' + (state.activeId === r.id ? ' wsb-seg-active' : '') +
+          (V && V.byId[r.id] && V.byId[r.id].errs.length ? ' wsb-seg-bad' : ''));
+        seg.style.left = Math.max(0, r.start / dur * 100) + '%';
+        seg.style.width = Math.max(0.2, Math.min(dur, r.end) - r.start) / dur * 100 + '%';
+        seg.setAttribute('data-id', r.id);
+        seg.title = 'Reel ' + (i + 1) + ': ' + fmt(r.start) + ' → ' + fmt(r.end);
+        seg.textContent = i + 1;
+        tl.insertBefore(seg, byId('wsb-playhead'));
+      });
+    }
+    function tick() {
+      var t = video.currentTime || 0;
+      byId('wsb-clock').textContent = fmt(t);
+      byId('wsb-clock-sub').textContent = '(' + t.toFixed(3) + ' s)';
+      var dur = isFinite(video.duration) ? video.duration : 0;
+      byId('wsb-playhead').style.left = dur ? (t / dur * 100) + '%' : '0';
+      if (state.stopAt != null && t >= state.stopAt) { video.pause(); state.stopAt = null; }
+    }
+    function loop() { tick(); if (!video.paused && !video.ended) requestAnimationFrame(loop); }
+    on(video, 'play', loop);
+    ['timeupdate', 'seeked', 'loadedmetadata'].forEach(function (e) { on(video, e, tick); });
+    on(video, 'seeking', function () { if (!state.ourSeek) state.stopAt = null; });
+    on(video, 'seeked', function () { state.ourSeek = false; });
+    on(video, 'loadedmetadata', refresh);
+    on(video, 'durationchange', refresh);
+
+    function seekTo(t) {
+      if (t == null || !isFinite(t)) return;
+      state.ourSeek = true;
+      video.currentTime = Math.max(0, t);
+      tick();
+    }
+    function flash(msg, ms) {
+      var f = byId('wsb-flash'); f.textContent = msg;
+      clearTimeout(flashTimer); flashTimer = setTimeout(function () { f.textContent = ''; }, ms || 3000);
+    }
+
+    /* ───────── actions ───────── */
+    function activate(id, scroll) {
+      state.activeId = id;
+      refresh();
+      if (id && scroll && nodes[id] && nodes[id].scrollIntoView) nodes[id].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function addReel() {
+      var r = blankReel();
+      state.reels.push(r);
+      state.lastReel = false;
+      sortReels();
+      activate(r.id, true);
+    }
+    function capture(which, r) {
+      if (state.cannot) return;
+      r = r || reelById(state.activeId);
+      if (!r) { flash('Open or add a reel first.'); return; }
+      var t = round3(video.currentTime || 0);
+      if (which === 'start') { r.start = t; r.startText = t.toFixed(3); } else { r.end = t; r.endText = t.toFixed(3); }
+      var c = nodes[r.id];
+      if (c) q(c, '[data-f="' + which + '"]').value = which === 'start' ? r.startText : r.endText;
+      sortReels();
+      activate(r.id, true);
+    }
+    function playReel(r) {
+      if (r.start == null || r.end == null || r.end <= r.start) { flash('Set a valid start and end first.'); return; }
+      seekTo(r.start);
+      state.stopAt = r.end;
+      var p = video.play(); if (p && p.catch) p.catch(function () {});
+    }
+    function deleteReel(r) {
+      state.reels.splice(state.reels.indexOf(r), 1);
+      state.trash.push(r);
+      state.lastReel = false;
+      if (state.activeId === r.id) state.activeId = null;
+      refresh();
+    }
+    function restore(i) {
+      var r = state.trash.splice(i, 1)[0];
+      if (!r) return;
+      state.reels.push(r); sortReels(); state.lastReel = false;
+      if (nodes[r.id]) { delete nodes[r.id]; }
+      activate(r.id, true);
+    }
+
+    /* ----- check-box picks (Q2, Q3 L1, Q3 L2) ----- */
+    function pickCfg(r, key) {
+      if (key === 'q2') return { max: Infinity, excl: Q2_EXCL, get: function () { return r.q2; }, set: function (v) { r.q2 = orderBy(Q2_OPTS, v); } };
+      if (key === 'q6') {
+        return { max: 2, excl: [CD], get: function () { return r.purposes; },
+          set: function (v) { r.purposes = orderBy(Q6_OPTS, v); if (r.primaryPurpose && r.purposes.indexOf(r.primaryPurpose) === -1) r.primaryPurpose = null; } };
+      }
+      if (key === 'q3l1') {
+        return { max: CONFIG.maxL1, excl: [CD], get: function () { return r.topics.map(function (t) { return t.l1; }); },
+          set: function (vals) {
+            var old = {}; r.topics.forEach(function (t) { old[t.l1] = t; });
+            r.topics = vals.map(function (v) { return old[v] || { l1: v, other: '', l2: [], l2Other: '', mainL2: null }; });
+            orderTopics(r);
+            r.mainL1 = (Array.isArray(r.mainL1) ? r.mainL1 : []).filter(function (l) { return vals.indexOf(l) !== -1; });
+          } };
+      }
+      if (key.indexOf('q3l2|') === 0) {
+        var l1 = key.slice(5), t = topicFor(r, l1);
+        if (!t) return null;
+        return { max: CONFIG.maxL2, excl: [CD], get: function () { return t.l2; },
+          set: function (vals) { t.l2 = orderBy(l2Opts(l1), vals); if (t.mainL2 && t.l2.indexOf(t.mainL2) === -1) t.mainL2 = null; } };
+      }
+      return null;
+    }
+    function applyPick(cfg, cur, value, checked) {
+      var sel = cur.slice(), isEx = cfg.excl.indexOf(value) !== -1;
+      if (!checked) return sel.filter(function (x) { return x !== value; });
+      if (isEx) return [value];                                            // exclusive option replaces everything
+      sel = sel.filter(function (x) { return cfg.excl.indexOf(x) === -1; });   // any normal pick clears an exclusive one
+      if (sel.indexOf(value) === -1) { if (cfg.max === 1) return [value]; if (sel.length >= cfg.max) return cur; sel.push(value); }
+      return sel;
+    }
+    function closeAllMulti(except) {
+      [].forEach.call(listEl.querySelectorAll('.wsb-ms'), function (ms) {
+        if (ms === except) return;
+        q(ms, '.wsb-ms-panel').hidden = true; q(ms, '.wsb-ms-btn').classList.remove('wsb-open');
+      });
+    }
+
+    /* ───────── events ───────── */
+    on(listEl, 'click', function (e) {
+      var t = e.target.closest('[data-act]');
+      var card = e.target.closest('.wsb-card');
+      if (!t || !card) return;
+      var r = reelById(card.getAttribute('data-id'));
+      if (!r) return;
+      var act = t.getAttribute('data-act');
+      var blk = t.closest('.wsb-l2block');
+      switch (act) {
+        case 'toggle': activate(state.activeId === r.id ? null : r.id, true); break;
+        case 'play': playReel(r); break;
+        case 'delete':
+          if (t.classList.contains('wsb-confirm')) { deleteReel(r); }
+          else {
+            t.classList.add('wsb-confirm'); t.textContent = 'Confirm delete?';
+            setTimeout(function () { if (t.isConnected) { t.classList.remove('wsb-confirm'); t.textContent = 'Delete'; } }, 3000);
+          }
+          break;
+        case 'cap-start': capture('start', r); break;
+        case 'cap-end': capture('end', r); break;
+        case 'go-start': seekTo(r.start); break;
+        case 'go-end': seekTo(r.end); break;
+        case 'acct': r.acct = t.getAttribute('data-v'); refresh(); break;
+        case 'persona': r.persona = t.getAttribute('data-v'); refresh(); break;
+        case 'age': r.age = t.getAttribute('data-v'); refresh(); break;
+        case 'main-purpose': r.primaryPurpose = t.getAttribute('data-v'); refresh(); break;
+        case 'main-l1': {
+          var v1 = t.getAttribute('data-v'), cur1 = effMainL1(r).slice(), k1 = cur1.indexOf(v1);
+          if (k1 === -1) cur1.push(v1); else cur1.splice(k1, 1);
+          r.mainL1 = cur1; refresh(); break;
+        }
+        case 'main-l2':
+          if (blk) { var tp = topicFor(r, blk.getAttribute('data-l1')); if (tp) { tp.mainL2 = t.getAttribute('data-v'); refresh(); } }
+          break;
+        case 'ms-toggle':
+          var ms = t.closest('.wsb-ms'), panel = q(ms, '.wsb-ms-panel'), open = panel.hidden;
+          closeAllMulti(ms);
+          panel.hidden = !open; t.classList.toggle('wsb-open', open);
+          break;
+      }
+    });
+    on(listEl, 'input', function (e) {
+      var t = e.target, card = t.closest('.wsb-card'); if (!card) return;
+      var r = reelById(card.getAttribute('data-id')); if (!r) return;
+      var f = t.getAttribute('data-f');
+      if (t.getAttribute('data-act') === 'ms-search') {
+        var term = t.value.trim().toLowerCase();
+        [].forEach.call(t.parentNode.querySelectorAll('.wsb-ms-opt'), function (o) {
+          o.hidden = !!term && o.getAttribute('data-label').indexOf(term) === -1;
+        });
+        return;
+      }
+      var blk = t.closest('.wsb-l2block'), tp = blk ? topicFor(r, blk.getAttribute('data-l1')) : null;
+      if (f === 'start') { r.startText = t.value; r.start = parseTime(t.value); }
+      else if (f === 'end') { r.endText = t.value; r.end = parseTime(t.value); }
+      else if (f === 'topicText') r.topicText = t.value;
+      else if (f === 'personaOther') r.personaOther = t.value;
+      else if (f === 'formatOther') r.formatOther = t.value;
+      else if (f === 'purposeOther') r.purposeOther = t.value;
+      else if (f === 'l1Other' && tp) tp.other = t.value;
+      else if (f === 'l2Other' && tp) tp.l2Other = t.value;
+      else return;
+      refresh();
+    });
+    on(listEl, 'change', function (e) {
+      var t = e.target, card = t.closest('.wsb-card'); if (!card) return;
+      var r = reelById(card.getAttribute('data-id')); if (!r) return;
+      var f = t.getAttribute('data-f');
+      if (t.getAttribute('data-act') === 'ms-opt') {
+        var cfg = pickCfg(r, t.closest('[data-pick]').getAttribute('data-pick'));
+        if (!cfg) return;
+        cfg.set(applyPick(cfg, cfg.get(), t.value, t.checked));
+        refresh();
+      } else if (f === 'format') { r.format = t.value; refresh(); }
+      else if (f === 'topicUnsure') { r.topicUnsure = t.checked; refresh(); }
+      else if (f === 'blackedOut') { r.blackedOut = t.checked; clearAnswers(r); fillCardInputs(card, r); refresh(); }
+      else if (f === 'start' || f === 'end') {
+        var v = parseTime(t.value);
+        if (v != null) { t.value = v.toFixed(3); if (f === 'start') r.startText = t.value; else r.endText = t.value; }
+        sortReels(); refresh();
+      }
+    });
+
+    on(byId('wsb-trash'), 'click', function (e) {
+      var t = e.target.closest('[data-act="restore"]');
+      if (t) restore(parseInt(t.getAttribute('data-i'), 10));
+    });
+    on(byId('wsb-add'), 'click', addReel);
+    on(byId('wsb-cannot'), 'change', function (e) {
+      state.cannot = e.target.checked;
+      if (state.cannot) { video.pause(); state.stopAt = null; }
+      refresh();
+    });
+    var popupTimer = null;
+    function showPopup(n) {
+      var p = byId('wsb-popup');
+      p.textContent = 'You annotated ' + n + ' reel' + (n === 1 ? '' : 's') + ' in this recording';
+      p.hidden = false;
+      clearTimeout(popupTimer);
+      popupTimer = setTimeout(function () { p.hidden = true; }, CONFIG.popupMs);
+    }
+    on(byId('wsb-popup'), 'click', function () { this.hidden = true; });
+    on(byId('wsb-last'), 'change', function (e) {
+      state.lastReel = e.target.checked && state.reels.length > 0;
+      refresh();
+      if (state.lastReel) showPopup(state.reels.length);
+    });
+    on(byId('wsb-status'), 'click', function (e) {
+      if (!e.target.closest('[data-act="next-issue"]')) return;
+      var V = validate();
+      if (V.firstIssueId) activate(V.firstIssueId, true);
+    });
+    on(byId('wsb-speed'), 'change', function (e) { video.playbackRate = parseFloat(e.target.value) || 1; });
+    [].forEach.call(root.querySelectorAll('.wsb-seek'), function (b) {
+      on(b, 'click', function () { seekTo((video.currentTime || 0) + parseFloat(b.getAttribute('data-seek'))); });
+    });
+    (function () {
+      var tl = byId('wsb-timeline'), tip = byId('wsb-tip'), dragging = false, moved = false;
+      function timeAt(e) {
+        var dur = isFinite(video.duration) ? video.duration : 0;
+        var rect = tl.getBoundingClientRect();
+        var f = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        return { t: f * dur, f: f, dur: dur };
+      }
+      on(tl, 'pointerdown', function (e) {
+        var x = timeAt(e); if (!x.dur) return;
+        dragging = true; moved = false;
+        try { tl.setPointerCapture(e.pointerId); } catch (err) {}
+        if (!e.target.closest('.wsb-seg')) seekTo(x.t);
+        e.preventDefault();
+      });
+      on(tl, 'pointermove', function (e) {
+        var x = timeAt(e);
+        if (x.dur) { tip.hidden = false; tip.textContent = fmt(x.t); tip.style.left = (x.f * 100) + '%'; }
+        if (dragging && x.dur) { moved = true; seekTo(x.t); }
+      });
+      on(tl, 'pointerup', function (e) { if (dragging && moved) { var x = timeAt(e); if (x.dur) seekTo(x.t); } dragging = false; });
+      on(tl, 'pointercancel', function () { dragging = false; });
+      on(tl, 'pointerleave', function () { tip.hidden = true; });
+      on(tl, 'click', function (e) {
+        var seg = e.target.closest('.wsb-seg');
+        if (seg && !moved) {
+          var r = reelById(seg.getAttribute('data-id'));
+          if (r) { seekTo(r.start); activate(r.id, true); }
+        }
+      });
+    })();
+    on(document, 'click', function (e) {
+      if (!e.target.closest('.wsb-ms')) closeAllMulti(null);
+    });
+    on(document, 'keydown', function (e) {
+      var tg = e.target, tag = tg && tg.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (state.cannot) return;
+      var k = e.key;
+      if (!CONFIG.timestamps && (k === 's' || k === 'S' || k === 'e' || k === 'E')) return;
+      if (k === 's' || k === 'S') { capture('start'); e.preventDefault(); }
+      else if (k === 'e' || k === 'E') { capture('end'); e.preventDefault(); }
+      else if (k === ' ' && tag !== 'VIDEO' && tag !== 'BUTTON') {
+        if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause();
+        e.preventDefault();
+      } else if ((k === 'ArrowLeft' || k === 'ArrowRight') && tag !== 'VIDEO') {
+        seekTo((video.currentTime || 0) + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 5));
+        e.preventDefault();
+      }
+    });
+
+    /* ───────── draft autosave (per browser, best effort) ───────── */
+    var draftTimer = null;
+    function draftKey() {                  // the draft always belongs to the task the widget's answers belong to
+      var k = state.taskKey;
+      return k ? 'wsb:v3:' + state.mode + ':' + k : null;
+    }
+    function draftReel(r) {      // full state incl. incomplete answers (serialize() would drop half-finished text)
+      return JSON.parse(JSON.stringify(r));
+    }
+    function scheduleDraftSave(now) {
+      clearTimeout(draftTimer);
+      if (now) { saveDraftNow(); return; }
+      draftTimer = setTimeout(saveDraftNow, 600);
+    }
+    function saveDraftNow() {
+      if (dead) return;
+      if (currentTaskKey() !== state.taskKey) return;      // the page already shows another task: never save these answers under it
+      (function () {
+        try {
+          var k = draftKey(); if (!k) return;
+          if (!state.reels.length && !state.cannot) { localStorage.removeItem(k); return; }
+          localStorage.setItem(k, JSON.stringify({
+            active: state.activeId, cannot: state.cannot, last: state.lastReel, sess: state.sessionSec, qaSess: state.qaSessionSec,
+            reels: state.reels.map(draftReel), trash: state.trash.map(draftReel)
+          }));
+        } catch (err) { /* storage unavailable — ignore */ }
+      })();
+    }
+    on(window, 'pagehide', function () { scheduleDraftSave(true); });
+    on(document, 'visibilitychange', function () { if (document.visibilityState === 'hidden') scheduleDraftSave(true); });
+    function reelFromDraft(d) {
+      var r = blankReel(); Object.keys(r).forEach(function (k) { if (k !== 'seq' && d[k] !== undefined) r[k] = d[k]; });
+      return r;
+    }
+    function tryRestoreDraft() {
+      try {
+        var k = draftKey(); if (!k) return false;
+        var raw = localStorage.getItem(k); if (!raw) return false;
+        var d = JSON.parse(raw);
+        if (!d || !((d.reels && d.reels.length) || d.cannot)) return false;
+        state.cannot = !!d.cannot; state.lastReel = !!d.last;
+        state.sessionSec = +d.sess || 0; state.qaSessionSec = +d.qaSess || 0;
+        state.reels = (d.reels || []).map(reelFromDraft);
+        state.trash = (d.trash || []).map(reelFromDraft);
+        state.activeId = d.active || null;
+        return true;
+      } catch (err) { return false; }
+    }
+    on(byId('wsb-draft-discard'), 'click', function () {
+      try { var k = draftKey(); if (k) localStorage.removeItem(k); } catch (err) {}
+      byId('wsb-draft-note').hidden = true;
+      loadInitial();
+      Object.keys(nodes).forEach(function (id) { if (nodes[id].parentNode) nodes[id].parentNode.removeChild(nodes[id]); delete nodes[id]; });
+      refresh();
+    });
+
+    /* ───────── initial data (QA prefill) ───────── */
+    var banner = byId('wsb-banner');
+    function decodeEntities(t) { var ta = document.createElement('textarea'); ta.innerHTML = t; return ta.value; }
+    function parsePrefill(raw) {
+      var cur = raw;
+      for (var i = 0; i < 3; i++) {
+        try {
+          var d = JSON.parse(cur);
+          if (typeof d === 'string') { cur = d; continue; }       // JSON that was wrapped in quotes once more
+          return d;
+        } catch (err) { /* try decoding HTML entities (&quot; etc.) and parse again */ }
+        var dec = decodeEntities(cur);
+        if (dec === cur) break;
+        cur = dec;
+      }
+      return undefined;
+    }
+    function loadInitial() {
+      state.reels = []; state.trash = []; state.original = {}; state.activeId = null; state.cannot = false; state.lastReel = false; state.origBlack = {}; state.sessionSec = 0; state.qaSessionSec = 0;
+      var raw = (byId('wsb-prefill').value || '').trim();
+      state.mode = 'annotate';
+      banner.hidden = true;
+      // Contributor job: the column does not exist, so this is empty or a leftover "{{...}}" placeholder.
+      var looksLikeJson = /^[\[{]/.test(raw) || /^["']?\s*[\[{]/.test(raw) || /^(&quot;|&#34;)?\s*(\[|\{)/.test(raw);
+      if (!raw || /^\{\{/.test(raw) || !looksLikeJson) return;   // '{{' = unfilled Liquid placeholder, not JSON
+      var data = parsePrefill(raw);
+      if (data === undefined || data === null || typeof data !== 'object') {
+        banner.hidden = false;
+        banner.innerHTML = '<strong>Warning:</strong> previous annotations were supplied but could not be read. Please tell your project lead. ' +
+          '<br><code style="font-size:11px">' + esc(raw.slice(0, 160)) + '</code>';
+        return;
+      }
+      var reels = Array.isArray(data) ? data : (data && data.reels) || [];
+      state.mode = 'qa';
+      state.cannot = !Array.isArray(data) && !!data.cannot_annotate;
+      state.lastReel = !Array.isArray(data) && data.last_reel_confirmed === true;
+      state.sessionSec = (!Array.isArray(data) && +data.session_time_sec) || 0;      // the contributor's overall time is kept; QA's own time is counted separately
+      state.reels = reels.map(fromSerialized);
+      sortReels();
+      state.reels.forEach(function (r) { state.original[r.id] = fingerprint(r); if (r.blackedOut) state.origBlack[r.id] = true; });
+      banner.hidden = false;
+      banner.innerHTML = '<strong>QA review.</strong> The reels below were submitted by a contributor. Check each one against the video, ' +
+        'then <strong>edit, add or delete</strong> reels so the final set is correct. What you submit replaces the contributor’s version.';
+    }
+
+    /* ───────── submit guard ─────────
+     * Primary protection is the required hidden fields (they stay empty until everything is valid).
+     * This second layer stops the submit click / Enter key itself while anything is incomplete. */
+    function blockMessage() {
+      var V = validate();
+      var n = V.bad + V.todo;
+      flash(!state.reels.length
+        ? 'Cannot submit yet: add at least one reel and answer all of its questions.'
+        : n ? 'Cannot submit yet: ' + n + ' reel' + (n === 1 ? ' is' : 's are') + ' incomplete or invalid. Fix the reels marked in the list.'
+            : 'Cannot submit yet: tick “I have annotated every reel in this recording”.', 8000);
+      if (V.firstIssueId) activate(V.firstIssueId, true);
+      else byId('wsb-add').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    function isSubmitControl(t) {
+      if (!t || !t.closest || t.closest('#wsb-root')) return false;
+      return !!t.closest('input[type="submit"], button[type="submit"], .submit, #submit, [class*="submit"], [id*="submit"]');
+    }
+    /** Appen's own "Abandon task" checkbox (outside our widget). When ticked, the contributor must be able to submit. */
+    function abandonChecked() {
+      var boxes = [].slice.call(document.querySelectorAll(
+        (CONFIG.abandonSelector ? CONFIG.abandonSelector + ', ' : '') + 'input[type="checkbox"]'));
+      for (var i = 0; i < boxes.length; i++) {
+        var cb = boxes[i];
+        if (root.contains(cb) || !cb.checked) continue;
+        var lab = cb.closest('label') || (cb.id ? document.querySelector('label[for="' + cb.id + '"]') : null);
+        var txt = [cb.name, cb.id, cb.className, cb.value, lab ? lab.textContent : '',
+                   cb.parentNode ? (cb.parentNode.textContent || '').slice(0, 120) : ''].join(' ');
+        if (/abandon/i.test(txt) || (CONFIG.abandonSelector && cb.matches(CONFIG.abandonSelector))) return true;
+      }
+      return false;
+    }
+    function guard(e) {
+      if (checkTask()) { e.preventDefault(); e.stopImmediatePropagation(); return; }   // never submit answers from another task
+      if (state.ready) { computeOut(true, state.mode === 'qa'); pushFields(); }      // make sure the saved times are current
+      if (state.ready || abandonChecked()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      blockMessage();
+    }
+    on(document, 'click', function (e) { if (isSubmitControl(e.target)) guard(e); }, true);
+    on(document, 'submit', guard, true);
+    // react immediately when the abandon box is ticked / unticked
+    on(document, 'change', function (e) { if (!root.contains(e.target)) applySubmitVisibility(); }, true);
+    on(document, 'click', function (e) { if (!root.contains(e.target)) later(applySubmitVisibility, 50); }, true);
+
+    /* Hide Appen's Submit button until everything is complete (fails open: if the button is not found, nothing is hidden). */
+    function submitCandidates() {
+      var sel = 'input[type="submit"], button[type="submit"], .submit, #submit, [class*="submit"], [id*="submit"]';
+      if (CONFIG.submitSelector) sel = CONFIG.submitSelector + ', ' + sel;
+      var all = [].slice.call(document.querySelectorAll(sel)).filter(function (n) {
+        if (root.contains(n) || n.contains(root)) return false;                       // never touch our own widget or its ancestors
+        if (n.querySelector && n.querySelector('input:not([type="submit"]), textarea, select, video')) return false;   // containers holding form fields
+        return true;
+      });
+      return all.filter(function (n) { return !all.some(function (o) { return o !== n && n.contains(o); }); });   // innermost only
+    }
+    /* The button is hidden by one CSS rule that is switched on/off with a class on <html>.
+     * Appen re-drawing or re-showing its button can no longer make it blink, and the class only changes
+     * when "ready" really changes. */
+    if (!document.getElementById('wsb-submit-style')) (function () {
+      var stl = document.createElement('style');
+      stl.id = 'wsb-submit-style';
+      stl.textContent = 'html.wsb-block [data-wsb-sub], html.wsb-block input[type="submit"], html.wsb-block button[type="submit"] { display: none !important; }';
+      (document.head || document.documentElement).appendChild(stl);
+    })();
+    function applySubmitVisibility() {
+      submitCandidates().forEach(function (n) {
+        if (!n.hasAttribute('data-wsb-sub')) n.setAttribute('data-wsb-sub', '1');
+        if (n.getAttribute('data-wsb-hid') === '1') {           // clean up inline hiding left by the previous version
+          n.style.display = n.getAttribute('data-wsb-disp') || ''; n.removeAttribute('data-wsb-hid'); n.removeAttribute('data-wsb-disp');
+        }
+      });
+      var block = !(state.ready || abandonChecked());
+      var html = document.documentElement;
+      if (html.classList.contains('wsb-block') !== block) html.classList.toggle('wsb-block', block);
+    }
+
+
+    /* ───────── new task on the same page ─────────
+     * After Submit, Appen can load the next task by changing the video (and the data) in place, without reloading
+     * the page or running this script again. The widget then kept the previous task's reels, answers, "cannot be
+     * annotated" tick, timers and "ready" state, and wrote them into the new task's hidden fields. Now the widget
+     * remembers which task it holds (video address + unit id) and starts clean the moment that changes. */
+    function currentTaskKey() {
+      var p = (video.getAttribute('src') || video.currentSrc || '').split('?')[0].split('#')[0];
+      var u = byId('wsb-unit'), uid = u ? (u.getAttribute('data-unit') || '').trim() : '';
+      if (/^\{\{/.test(uid)) uid = '';
+      return p ? p + (uid ? '#u=' + uid : '') : '';
+    }
+    function checkTask() {                 // true when the task changed (the widget has just been reset)
+      if (dead) return true;
+      if (!video.isConnected || byId('wsb-video') !== video) {          // Appen rebuilt the widget's insides: start over
+        clearTimeout(draftTimer);
+        try { listEl.innerHTML = ''; byId('wsb-trash').innerHTML = ''; } catch (err) {}
+        ['annotations_json', 'actual_reel_count', 'cannot_annotate', 'last_reel_confirmed', 'qa_edit_stats', 'blacked_out_count',
+         'session_time_sec', 'qa_session_time_sec'].forEach(function (n) { var fl = findField(n); if (fl) setInputValue(fl, ''); });
+        state.ready = false; document.documentElement.classList.add('wsb-block');
+        root.removeAttribute('data-wsb-init');
+        teardown();                                                     // stops this copy and starts a fresh one
+        return true;
+      }
+      var k = currentTaskKey();
+      if (k === state.taskKey) return false;
+      resetForNewTask(k);
+      return true;
+    }
+    function resetForNewTask(k) {
+      clearTimeout(draftTimer);                                         // a pending save of the old answers must not run
+      clearTimeout(flashTimer); byId('wsb-flash').textContent = '';
+      byId('wsb-popup').hidden = true;
+      byId('wsb-draft-note').hidden = true;
+      video.pause(); state.stopAt = null;
+      Object.keys(nodes).forEach(function (id) { if (nodes[id].parentNode) nodes[id].parentNode.removeChild(nodes[id]); delete nodes[id]; });
+      listEl.innerHTML = '';
+      fieldCache = {};
+      loadInitial();                                                    // empty reels, timers at 0, QA prefill re-read
+      state.taskKey = k;
+      state.ready = false;
+      T.manual = false; T.holdUntil = 0; T.lastTick = Date.now(); T.lastActive = Date.now();
+      if (k && tryRestoreDraft()) byId('wsb-draft-note').hidden = false;   // only this task's own draft
+      sortReels();
+      refresh();                                                        // writes empty values into the hidden fields and hides Submit
+      updateTimerUi(timerPauseReason());                                // timer bar shows 00:00 / "Pause" straight away
+      try { byId('wsb-listwrap').scrollTop = 0; } catch (err) {}
+    }
+    ['loadstart', 'emptied', 'durationchange'].forEach(function (e) { on(video, e, function () { if (alive()) checkTask(); }); });
+    try {
+      var srcWatch = new MutationObserver(function () { if (alive()) checkTask(); });
+      srcWatch.observe(video, { attributes: true, attributeFilter: ['src'] });
+      var unitEl = byId('wsb-unit');
+      if (unitEl) srcWatch.observe(unitEl, { attributes: true, attributeFilter: ['data-unit'] });
+      offs.push(function () { srcWatch.disconnect(); });
+    } catch (err) {}
+
+    /* ───────── timers (overall session + per reel) ─────────
+     * Only ACTIVE time is counted. Counting stops when: the Pause button is on, the tab is hidden or the window is not
+     * focused, or there has been no mouse / keyboard / touch / video activity for CONFIG.idleSeconds. */
+    var T = { lastTick: Date.now(), lastActive: Date.now(), manual: false, holdUntil: 0, n: 0 };
+    function markActive(userInput) {
+      var now = Date.now();
+      T.lastActive = now;
+      if (userInput && T.manual && now >= T.holdUntil) { T.manual = false; updateTimerUi(timerPauseReason()); }
+    }
+    ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (e) {
+      on(document, e, function () { markActive(true); }, true);
+    });
+    ['play', 'seeking', 'timeupdate'].forEach(function (e) { on(video, e, function () { markActive(false); }); });   // watching the video counts as activity
+    function timerPauseReason() {
+      if (T.manual) return 'manual';
+      if (document.visibilityState === 'hidden') return 'away';
+      if (document.hasFocus && !document.hasFocus() && Date.now() - T.lastActive > CONFIG.awayGraceSeconds * 1000) return 'away';
+      if (Date.now() - T.lastActive > CONFIG.idleSeconds * 1000) return 'idle';
+      return '';
+    }
+    function setText(n, t) { if (n && n.textContent !== t) n.textContent = t; }
+    function fmtSec(x) {
+      x = Math.max(0, Math.floor(x || 0));
+      var h = Math.floor(x / 3600), m = Math.floor((x % 3600) / 60), sec = x % 60;
+      function p(n) { return (n < 10 ? '0' : '') + n; }
+      return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+    }
+    function reelSecs(r) { return state.mode === 'qa' ? r.qaTimeSec : r.timeSec; }
+    function reelTiming(r, v) {      // is this reel's clock the one that is running?
+      return !state.cannot && state.activeId === r.id && v && v.state !== 'ok';
+    }
+    function setCardTimer(c, r, v) {
+      var t = q(c, '[data-role="timer"]'); if (!t) return;
+      setText(t, '⏱ ' + fmtSec(reelSecs(r)));
+      var ti = state.mode === 'qa' ? 'Your time on this reel (contributor: ' + fmtSec(r.timeSec) + ')' : 'Time spent on this reel';
+      if (t.title !== ti) t.title = ti;
+      var run = !!reelTiming(r, v) && !T.paused, done = !!v && v.state === 'ok';
+      if (t.classList.contains('wsb-timer-run') !== run) t.classList.toggle('wsb-timer-run', run);
+      if (t.classList.contains('wsb-timer-done') !== done) t.classList.toggle('wsb-timer-done', done);
+    }
+    function updateTimerUi(why) {
+      T.paused = !!why;
+      var isQA = state.mode === 'qa';
+      var sess = byId('wsb-sess'), st = byId('wsb-sess-state'), sub = byId('wsb-sess-sub'), btn = byId('wsb-pause'), bar = byId('wsb-timerbar');
+      if (bar && bar.hidden !== !CONFIG.showTimers) bar.hidden = !CONFIG.showTimers;
+      setText(sess, fmtSec(isQA ? state.qaSessionSec : state.sessionSec));
+      setText(sub, isQA ? '(contributor: ' + fmtSec(state.sessionSec) + ')' : '');
+      if (st) {
+        var left = Math.ceil((T.holdUntil - Date.now()) / 1000);
+        setText(st, why === 'manual' ? (left > 0 ? 'On a break — stays paused for ' + fmtSec(left) + ', then any activity restarts it' : 'On a break — move the mouse or press a key to restart')
+          : why === 'away' ? 'Paused — this window is not in focus'
+          : why === 'idle' ? 'Paused — no activity for ' + Math.round(CONFIG.idleSeconds / 60 * 10) / 10 + ' min'
+          : '');
+        if (bar && bar.classList.contains('wsb-timer-paused') !== !!why) bar.classList.toggle('wsb-timer-paused', !!why);
+      }
+      setText(btn, T.manual ? 'Resume' : 'Pause');
+      var r = reelById(state.activeId);
+      if (r && nodes[r.id]) setCardTimer(nodes[r.id], r, state.lastV && state.lastV.byId[r.id]);
+    }
+    function timerTick() {
+      if (checkTask()) return;
+      var now = Date.now();
+      var dt = Math.min(1.5, Math.max(0, (now - T.lastTick) / 1000)); T.lastTick = now;
+      var why = timerPauseReason();
+      if (!why && dt > 0) {
+        var isQA = state.mode === 'qa';
+        if (isQA) state.qaSessionSec += dt; else state.sessionSec += dt;
+        var r = state.cannot ? null : reelById(state.activeId);
+        var v = r && state.lastV ? state.lastV.byId[r.id] : null;
+        if (r && reelTiming(r, v)) { if (isQA) r.qaTimeSec += dt; else r.timeSec += dt; }
+      }
+      updateTimerUi(why);
+      if (++T.n % 5 === 0) { if (state.ready) computeOut(true, state.mode === 'qa'); pushFields(); scheduleDraftSave(); }
+    }
+    var pauseBtn = byId('wsb-pause');
+    if (pauseBtn) on(pauseBtn, 'click', function () {
+      if (T.manual) { T.manual = false; T.lastActive = Date.now(); }
+      else { T.manual = true; T.holdUntil = Date.now() + CONFIG.pauseHoldSeconds * 1000; video.pause(); state.stopAt = null; }
+      updateTimerUi(timerPauseReason());
+    });
+    [].forEach.call(root.querySelectorAll('.wsb-idle-min'), function (e) { e.textContent = Math.round(CONFIG.idleSeconds / 60 * 10) / 10; });
+    every(timerTick, 1000);
+
+    /* ───────── layout: fixed video column, scrolling question column ───────── */
+    function layout() {
+      var work = byId('wsb-work'), left = work.querySelector('.wsb-left');
+      if (window.innerWidth <= 900) { work.style.height = ''; left.style.flexBasis = ''; return; }
+      var h = Math.max(620, Math.min(950, window.innerHeight - 24));
+      work.style.height = h + 'px';
+      var ratio = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : 16 / 9;
+      // video area height = column height minus clock, timeline, controls, add button (~190px)
+      var vh = h - 190, wanted = Math.round(vh * ratio);
+      var maxW = Math.round(work.clientWidth * 0.6);
+      left.style.flexBasis = Math.max(380, Math.min(maxW, wanted)) + 'px';
+    }
+    on(window, 'resize', layout);
+    on(video, 'loadedmetadata', layout);
+    var scrolledOnce = false;
+    function autoScroll() {
+      if (scrolledOnce || !CONFIG.autoScroll) return;
+      scrolledOnce = true;
+      try {
+        var top = byId('wsb-work').getBoundingClientRect().top + window.pageYOffset - 8;
+        if (top > 40) window.scrollTo(0, top);
+      } catch (err) {}
+    }
+
+    [].forEach.call(root.querySelectorAll('.wsb-full-n'), function (e) { e.textContent = CONFIG.fullReels; });
+    [].forEach.call(root.querySelectorAll('.wsb-full-n1'), function (e) { e.textContent = CONFIG.fullReels + 1; });
+    loadInitial();
+    state.taskKey = currentTaskKey();
+    if (tryRestoreDraft()) byId('wsb-draft-note').hidden = false;
+    sortReels();
+    refresh();
+    layout();
+    tick();
+    later(function () { layout(); autoScroll(); }, 400);
+    every(function () { pushFields(); applySubmitVisibility(); }, 1000);   // CML fields may render late / be reset; keep them in sync
+    return true;
+  }
+
+  function start() {
+    var tries = 0;
+    (function wait() {
+      if (boot()) return;
+      if (++tries < 50) setTimeout(wait, 200);
+    })();
+  }
+
+  // Appen runs custom JS inside require(); fall back to a plain start when previewing outside Appen.
+  if (typeof require === 'function') {
+    require(['jquery-noconflict'], function () {
+      try {
+        if (typeof Window !== 'undefined' && Window.implement) {
+          Window.implement('$', function (el, nc) { return document.id(el, nc, this.document); });
+        }
+      } catch (err) { /* MooTools shim not needed */ }
+      start();
+    });
+  } else {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  }
+})();
+            } catch(e) {
+              console.log('ERR: ' + e)
+            }
+          });
